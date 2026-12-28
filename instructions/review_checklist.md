@@ -1,14 +1,14 @@
 # Review Checklist
 
-Run before reporting any change. Automated gates cover what they can; the rest needs a human or agent eye on the screenshots. For [Short continuous fixes](collaboration_workflow.md#short-continuous-fixes), use the change-aware runner's logged results to satisfy the applicable automated criteria below; this checklist does not require separate reruns of its component commands.
+Run for new or redesigned slides, shared changes and releases. A quick change, as defined in `AGENTS.md`, needs only the local check and a look at its screenshot. Never rerun the runner's component commands separately.
 
 ## Automated Gates
 
-- `python scripts/validate_changes.py` passes the required checks selected from the actual diff; `instructions/browser_qa.md` owns the selection rules
-- Every warning is either fixed or explained, and tests outside the affected scope are marked not applicable
-- Browser checks retain full strength in the selected scope: zero console errors, zero missing assets, no spill, no text outside the canvas, approved takeaway strips, no clashes, and applicable download clicks over `file://`
-- Every changed slide has a screenshot that you inspected, and its fit scale is 0.75 or higher, or the low value is explained
-- The report states targeted slide ids or full-deck coverage, relevant test modules, elapsed time, and any incomplete or failed required check
+- `python scripts/validate_changes.py` passes the checks selected from the actual diff; `instructions/browser_qa.md` owns selection rules
+- Every warning is fixed or explained, and checks outside the affected scope are marked not applicable
+- Selected browser checks retain full strength: zero console errors, zero missing assets, no spill, no text outside the canvas, approved takeaway strips, no clashes and applicable download clicks over `file://`
+- Every visually changed slide has a screenshot that you inspected; its fit scale is 0.75 or higher, or the low value is explained
+- Report targeted slide ids or full-deck coverage, relevant test modules and any incomplete or failed required check
 
 ## Visual QA
 
@@ -26,39 +26,35 @@ Run before reporting any change. Automated gates cover what they can; the rest n
 - Quote slides show only the quotation and attribution
 - Icons in one rail or flow share one Tabler variant and stroke width
 - Only palette tokens; no new hex values; accents pass contrast on their background
+- Surfaces match the refined style: hairline panels, no shadow, top bar or fill, one key item, opaque content
 - Print view renders: open `?print-pdf` or use `scripts/release_pdf.py`
-- Every key takeaway strip matches the standard in `instructions/slide_rules.md`: clear white at 40 % opacity with an 8 px lime edge on light slides, white at 10 % opacity with a 10 px lime edge on dark slides, nothing else
-- Every takeaway is a strip at the single deck size of 24 px; no bold, lime, oversized, or backgroundless takeaway text
-- Key-takeaway image modals bind only to the exact takeaway strip, support click, Enter, Space, Escape, outside-click, and slide-change behaviour, and use an informative image alternative
+- Every takeaway strip follows the two approved looks at 24 px
+- An image modal opens only from its strip or figure, works by keyboard and closes on Escape, outside click and slide change
+- Motion plays once, explains order, size or a second beat, and leaves the full slide visible for reduced motion and print
+- Each resource has one named action, and no raw web address is printed
 - Nothing clashes with the IE logo, and no takeaway strip overlaps any other element; the browser test fails on any overlap above 3 px, and you confirm it on the screenshot
 
 ## Design QA
 
-Apply [Design preservation and visual quality](layout_playbook.md#design-preservation-and-visual-quality) independently of factual accuracy, Logic QA, and automated results
+Ask these against the full-size screenshot. A "no" needs a correction within the approved scope.
 
-- Was the authorized visual scope recorded and respected?
-- For visually edited slides, was a matching baseline reused or captured under `instructions/layout_playbook.md` and compared with the final full-size screenshot at the same viewport and interaction state?
-- Are the established composition, useful visuals, density, balance, and deck rhythm preserved, with every deliberate departure explained?
-
-Ask these of every changed slide, against its screenshot, before reporting. A "no" requires a scoped correction and only the checks affected by it. A successful preservation assessment completes this review without an additional edit or render.
-
-- Does the layout show the shape of the content (flow, fork, lanes, layers, axis, figures, tree), or is it a list or table that could be drawn?
-- Does the session choreograph varied patterns from `slide_patterns.html` (avoiding bare lists, repetitive card stacks, or repeating one content pattern on more than two consecutive slides) and anchor tool or workflow slides with authentic icons, brand marks, mockups, or interactive components?
-- Does the copy fit the pattern geometry cleanly: all 5 rows populated in `.ie-compare-list`, single-line `.ie-process-label` headings sharing one baseline, single-line `.ie-roadmap` subtitles clear of stage hover highlights, and `.ie-auto-fit` scales at or above `0.85` where possible?
+- Was the scope respected: a correction kept the composition, and a redesign kept the message, evidence and id?
+- Does a new or redesigned slide declare `data-design-style="refined"` and match patterns 35 to 39 in surface weight, figure weight and spacing?
+- Does one visual show the shape of the idea, rather than text in boxes, a list or a table that could be drawn?
 - Does the layout prove the takeaway without narration?
-- Is there one clear focal point, and does the eye land on it first?
-- Does the content balance the safe frame, preserving intentional negative space without accidental gaps or artificially spread-out text?
-- Apply [Vertical composition](layout_playbook.md#vertical-composition): does the main body use the available height below the fixed header, with balanced visual weight and a takeaway near the lower content edge when present? Return `REVISE` for a short top stack over a large unexplained lower blank band; fit scale and absence of overflow do not establish good vertical composition
-- Is every word readable from the back of a room: body 19 px or larger, clear heading hierarchy?
-- Do dashed, faded, lime and navy elements keep their deck-wide meanings?
-- Does each takeaway strip hold one message, with no inline code?
-- Does the slide look as good as or better than its neighbours, and does the block alternate light and dark sensibly?
-- Did the improvement or preservation pass follow the authorized visual scope, with its decision and evidence recorded?
+- Does the eye land on one clear focal point?
+- Does the body use the height below the header, with no short stack above an unexplained empty half?
+- Do peers share headings, baselines, icon sizes and gutters?
+- Is every word readable from the back of the room, with body text at 19 px or larger and a fit scale of 0.85 or higher?
+- Do charts state source, period, units and scale, start bars at zero and tag modelled or illustrative values?
+- Do meanings survive without colour, and do complex visuals have an accessible description?
+- Do dashed, faded and lime elements keep their deck-wide meaning?
+- Does the slide differ enough from its neighbours, and look as good as the best of them?
 
 ## Structure QA
 
-- Every top-level slide has a stable kebab-case `session-NN-topic` id
-- Sessions are inside the course sentinels, in roadmap order, each with one paired marker block whose number matches the roadmap
+- Every top-level slide has a stable kebab-case id inside the course sentinels
+- Sessions follow the boundary mode in the Course Profile, in the approved order
 - Only approved sessions exist; no future-session placeholders
 - Repeated slides use `data-slide-ref`, not copied HTML
 - One-off CSS is scoped by slide id in `index.html`; no shared pattern is duplicated or restyled inline
@@ -101,7 +97,7 @@ Check that each slide is true, not only plausible:
 - Disposable task output was removed after inspection; any retained evidence is still needed for active review and its `tmp/` path is reported
 - Completed merged worktrees and branches were removed when no session used them, or a remaining blocker is reported
 - After merging `main`, your content and other agents' recent changes to the same slides are both present
-- Commits follow Conventional Commits with a `Co-Authored-By` agent trailer
+- Agent-branch commits follow Conventional Commits with a `Co-Authored-By` agent trailer
 - No `--no-verify`, force-push, hard reset, discarded work, or stale `.lock` file left behind
 
 ## Release QA
@@ -117,7 +113,7 @@ Only for publishing or PDF work; see `instructions/release_pipeline.md`.
 
 ## Report Artifacts
 
-Routine reports stay in chat, using relevant fields from `instructions/task_prompt_patterns.md`. A separate report file requires a professor request and belongs under `tmp/agent-handoff/`; report any temporary evidence retained for active review and any cleanup blocker
+Routine reports stay in chat, using relevant fields from `instructions/task_prompt_patterns.md`. A separate report file requires a professor request and belongs under `agent-handoff/`; report any temporary evidence retained for active review and any cleanup blocker
 
 ## Download review
 

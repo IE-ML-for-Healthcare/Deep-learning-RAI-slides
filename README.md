@@ -2,6 +2,10 @@
 
 Reusable Reveal.js foundation for IE School of Science and Technology course decks: one continuous 1600 x 900 deck per course, a shared design system with 31 tested layout patterns, automated QA, a cumulative release pipeline, and one set of instructions that works with any AI agent.
 
+## Design
+
+One style, refined and minimal in surface, rich in explanation. Read [Refined style](instructions/slide_rules.md#refined-style), choose a structure with [the layout playbook](instructions/layout_playbook.md), and start from patterns 35 to 39 at the top of `slide_patterns.html`. Review the result with [the checklist](instructions/review_checklist.md).
+
 ## Start A New Course
 
 1. Create the course repository from this template (GitHub "Use this template", or copy the folder without `.git`)
@@ -12,6 +16,17 @@ Reusable Reveal.js foundation for IE School of Science and Technology course dec
 6. Reuse a ready browser environment; install only when needed with `bash scripts/setup_browser_qa.sh`
 7. Replace the starter slides in `index.html` with Session 1, keeping the sentinels and session markers
 8. Leave `slide_patterns.html` and `media/placeholders/` in place as references; `examples/` holds a historical finished deck that predates some current rules, so copy patterns from `slide_patterns.html` instead. Delete `examples/downloads/` once the course has its own downloads
+
+## Keep A Course In Step
+
+The template is the master. After a template change, run this in each course repository:
+
+```bash
+python scripts/sync_template.py <template path> --check   # list shared files that differ
+python scripts/sync_template.py <template path>           # update them
+```
+
+It keeps the Course Profile, settings, slides, media and course-only checks. To migrate older slides, use the prompt in `instructions/task_prompt_patterns.md`, then lower `legacySlides` in `deck.config.json`; the static check stops the backlog from growing.
 
 ## Daily Workflow
 
@@ -29,10 +44,13 @@ For a clear correction or specified maintenance change, the professor's direct r
 
 | Tool | Reads | Notes |
 | --- | --- | --- |
-| Codex, Copilot coding agent, Cursor, Windsurf, Jules, Aider, and other `AGENTS.md` tools | `AGENTS.md` | Native support |
-| Claude Code | `CLAUDE.md`, which imports `AGENTS.md` | Also reads `AGENTS.md` alone when no `CLAUDE.md` exists |
+| Codex, Copilot, Cursor and other `AGENTS.md` tools | `AGENTS.md` | Codex shares 32 KiB across all project instruction files |
+| Claude Code | `CLAUDE.md`, which imports `AGENTS.md` | The import matters when a parent folder also has a `CLAUDE.md` |
+| Antigravity | `AGENTS.md` and `GEMINI.md`, from the open folder up to the repository root | Cuts a file at 24,000 bytes, so open this repository folder itself |
 | Gemini CLI | `GEMINI.md`, which imports `AGENTS.md` | Or set `context.fileName` to `AGENTS.md` |
-| ChatGPT, Claude.ai, Gemini, Grok, or any chat AI | `instructions/planner_project_instructions.md` and `instructions/new_ai_session_kickoff.md` | Connect the repository or upload the files |
+| Chat AIs | `instructions/planner_project_instructions.md` and `instructions/new_ai_session_kickoff.md` | Connect the repository or upload the files |
+
+`AGENTS.md` stays under 16,000 bytes, checked by `scripts/check_deck.py`, so every tool reads all of it.
 
 All rules live in `AGENTS.md` and `instructions/`, one owner file per topic. Never add rules to a vendor-specific file.
 
@@ -49,13 +67,11 @@ Open `slide_patterns.html` to browse every reusable layout. Press S for the pres
 ## Quality Checks
 
 ```bash
-python scripts/validate_changes.py                             # select checks from the actual diff
-python scripts/validate_changes.py --base main                 # also include committed branch changes
-python scripts/validate_changes.py --plan                      # inspect the selection
-python scripts/validate_changes.py --full                      # full local regression
+python scripts/validate_changes.py           # only what changed since the last pass, in seconds
+python scripts/validate_changes.py --full    # every slide, the gallery and all tests
 ```
 
-VS Code provides **Validate changed slides** and **Full deck regression** tasks. GitHub Actions keeps full regression checks on every pull request through `.github/workflows/qa.yml`. Details: `instructions/browser_qa.md` and `instructions/review_checklist.md`.
+VS Code provides **Check my change** and **Full deck check** tasks. GitHub Actions keeps full regression checks on every pull request through `.github/workflows/qa.yml`. Details: `instructions/browser_qa.md` and `instructions/review_checklist.md`.
 
 ## Export To PDF
 

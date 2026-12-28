@@ -33,6 +33,7 @@ __pycache__/
 
 # Browser QA virtual environment created by scripts/setup_browser_qa.sh
 .venv-reveal-qa/
+.venv-reveal-qa-native/
 
 # Legacy agent worktrees only; new temporary worktrees must use tmp/worktrees/
 .claude/worktrees/
@@ -49,7 +50,6 @@ build/
 *~
 *.tmp
 agent-handoff/*
-!agent-handoff/.gitkeep
 !agent-handoff/README.md
 .*_tmp_*
 

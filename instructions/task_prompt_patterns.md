@@ -1,6 +1,6 @@
 # Task Prompt Patterns
 
-Owner file for execution briefs, executor reports, and reusable task prompts. The prompts work with any local coding agent: Codex, Claude Code, Gemini CLI, Copilot, Cursor, or others. Deliver briefs and routine reports in chat unless a file is requested; requested files go under `tmp/agent-handoff/`
+Owner file for execution briefs, executor reports, and reusable task prompts. The prompts work with any local coding agent: Codex, Claude Code, Gemini CLI, Copilot, Cursor, or others. Deliver briefs and routine reports in chat unless a file is requested; requested files go under `agent-handoff/`
 
 ## General Rules
 
@@ -11,8 +11,8 @@ Use [Design preservation and visual quality](layout_playbook.md#design-preservat
 - Scope one work package, or one to three slides, per brief; refer to slides by `id`
 - Anchor every brief to the professor's approval, `syllabus_roadmap.md`, and the implemented `index.html`
 - Reuse patterns from `slide_patterns.html`; say which pattern each slide uses, vary patterns across consecutive slides, and reject plain list or text-wall fallbacks
+- For a new slide or redesign, say how the visual explains the message, name its data or asset source, and require the refined style
 - Put validation and the report format in every brief
-- Include this line in every brief that touches slides: Key takeaway strips: every bottom takeaway sits in one of two approved strips (white at 40 % opacity with an 8 px lime edge on light slides, white at 10 % opacity with a 10 px lime edge on dark slides), at one size of 24 px in regular weight, never bold, lime, larger, solid, tinted, or backgroundless, and clear of the IE logo and every other element. `scripts/check_browser_qa.py` fails any breach; the full rule is in `instructions/slide_rules.md`, section Key Takeaway Strips
 - Never ask for a whole-folder regeneration or a separate session-planning file
 - Reusable CSS moves to `ie-scitech-reveal.css` only after approval, and its inline copy is deleted in the same change
 
@@ -43,9 +43,9 @@ Approved by the professor on: <date, or Unresolved>
 - <files or slides that stay untouched>
 
 ## Exact requirements
-| Slide id | Pattern | Content, verbatim where approved | Label |
-| --- | --- | --- | --- |
-| session-NN-topic | ie-compare | ... | Confirmed |
+| Slide id | Pattern | Visual purpose and source | Content, verbatim where approved | Label |
+| --- | --- | --- | --- | --- |
+| topic-name | ie-compare | Show the approved distinction; cite its source | ... | Confirmed |
 
 ## Exclusions
 - <what is out of scope>
@@ -108,7 +108,7 @@ An auditing AI returns one verdict with reasons: `PASS` (meets the brief and eve
 ```text
 Read AGENTS.md, syllabus_roadmap.md, the approved brief, instructions/slide_rules.md, instructions/layout_playbook.md, instructions/review_checklist.md, and index.html.
 Edit only index.html.
-Add slide <id> after slide <id> in session <NN>, using pattern <name> from slide_patterns.html.
+Add slide <id> after slide <id>, using pattern <name> from slide_patterns.html.
 Match item counts and copy length to the pattern's geometry (for example 5 rows in ie-compare-list, single-line ie-process-label headings, healthy ie-auto-fit scale) and keep all visible text inside the pattern's frame.
 Do not change CSS or JavaScript unless the brief allows it.
 Run the Quality Gates in AGENTS.md, inspect the screenshot against neighbouring slides for visual richness and rhythm, complete Logic QA, and report with the executor report template.
@@ -122,6 +122,16 @@ Edit only index.html.
 Update slide <id> to say <approved message> within its existing composition. Apply the visual-scope contract in instructions/layout_playbook.md; overflow is a specific issue to resolve narrowly, not permission to replace the pattern.
 Title under 12 words, body 45 words or fewer.
 Run the Quality Gates, inspect the screenshot, and report with the executor report template.
+```
+
+### Migrate a slide to the refined style
+
+```text
+Read AGENTS.md, instructions/slide_rules.md (Refined style), instructions/layout_playbook.md and slide <id> in index.html.
+Rebuild slide <id> in the refined style from the closest of patterns 35 to 39. Keep its message, facts, sources, imagery and id.
+Replace filled, glass or barred cards with shared refined classes, remove the scoped rules this makes unused, and declare data-design-style="refined".
+Lower legacySlides in deck.config.json by the number of slides migrated.
+Run the Quality Gates, compare before and after screenshots, and report both.
 ```
 
 ### Fix a layout
@@ -159,7 +169,7 @@ Prove it with scripts/check_browser_qa.py, which click-tests the download over f
 
 ```text
 Read instructions/group_picker.md first; it is the owner file for this feature.
-Confirm the exact slide id at position <N> of the deck before editing; a slide number shifts whenever slides are added or removed.
+Resolve position <N> with python scripts/slide_at.py <N> before editing.
 Add the .s-picker button markup from instructions/group_picker.md as a direct child of that slide's <section>, alongside .ie-logo.
 Do not add any other markup, script tag, or registration call; IEComponents.init() wires every .s-picker automatically.
 If groups.csv changed, run python scripts/sync_group_roster.py --deck <deck> and verify with python scripts/sync_group_roster.py --deck <deck> --check.

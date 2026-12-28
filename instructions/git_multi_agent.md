@@ -1,6 +1,6 @@
 # Multi-Agent Git Runbook
 
-Step-by-step commands behind the Multi-Agent Coordination rules in `AGENTS.md`. Read this before your first commit in a session where another agent might also be active.
+Step-by-step commands behind the Git rules in `AGENTS.md`. Read this before your first commit in a session where another agent might also be active.
 
 ## Why this exists
 
@@ -68,7 +68,7 @@ Gates by lane:
 | `commit-msg`, commit scope guard | Waived on `main` | Enforced; name every changed slide `id` | Waived on `main` |
 | `qa` workflow in CI (static QA, downloads, unit tests, browser QA) | Runs on push to `main` | Runs on pull request | Runs on push to `main` |
 | Separate `commit_scope` job in CI | Waived for pushes to `main` | Enforced on pull requests | Waived for pushes to `main` |
-| Browser QA and screenshot review (`instructions/browser_qa.md`) | Required before reporting | Required before reporting; state it if the environment cannot run Chromium | Recommended |
+| Local check, `python scripts/validate_changes.py` | Once per edit or batch | Once before reporting; state it if the environment cannot run Chromium | Not needed; GitHub checks the push |
 | `--no-verify` | Never | Never | Professor decision only |
 
 The `main` waiver covers commit-message policy locally and in CI. It never waives product QA. Agents still validate and report their work before handing it back
@@ -86,7 +86,7 @@ git commit -m "feat(session-06): <what changed and why>" -m "Co-Authored-By: <ag
 - If a commit reverts or overrides an earlier commit, name that commit hash and the reason in the message
 - On agent branches, commit messages must let another agent understand the intent from `git log` alone
 - On agent branches, use Conventional Commits subjects (`feat`, `fix`, `docs`, `chore`) with the session or slide `id` as scope
-- Refer to slides by `section` `id`, never by slide number
+- Refer to slides by `section` `id` in commits; the professor's `N/T` positions follow `AGENTS.md`, section Slide Positions
 
 ## 3. Hand back or land work
 

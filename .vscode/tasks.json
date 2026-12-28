@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Validate changed slides",
+      "label": "Check my change",
       "type": "process",
       "command": "python",
       "args": ["scripts/validate_changes.py"],
@@ -11,7 +11,7 @@
       "problemMatcher": []
     },
     {
-      "label": "Full deck regression",
+      "label": "Full deck check",
       "type": "process",
       "command": "python",
       "args": ["scripts/validate_changes.py", "--full"],

@@ -1,8 +1,10 @@
 # IE Reveal.js Slide Rules
 
-Canonical design rules for IE School of Science and Technology Reveal.js decks. `instructions/layout_playbook.md` explains which pattern to choose; this file states the fixed rules. If they conflict, this file wins and the conflict is reported.
+<!-- Design baseline: refined-2026-12-28 -->
 
-## Canvas And Runtime
+Owner of every fixed design rule for IE School of Science and Technology decks. [The layout playbook](layout_playbook.md) explains which structure to choose. `scripts/check_deck.py` and `scripts/check_browser_qa.py` enforce what a script can measure.
+
+## Canvas and runtime
 
 - Every deck uses a 1600 x 900 px, 16:9 canvas: Reveal.js `width: 1600`, `height: 900`, `margin: 0`
 - Set `pdfMaxPagesPerSlide: 1` so print export never splits a slide across pages; the release tooling adds `pdfSeparateFragments: false` for PDFs
@@ -14,29 +16,107 @@ Canonical design rules for IE School of Science and Technology Reveal.js decks. 
 - Typography is sized in px on the fixed canvas; never use `vw` or `vh` units, which follow the browser window instead of the slide
 - Content slide titles use `var(--ie-title-size)` (54 px), or `var(--ie-title-size-compact)` (44 px) when the layout is dense; leads use `var(--ie-lead-size)` (28 px) or `var(--ie-lead-size-compact)` (22 px); display and quote slides may exceed these only with a CSS comment stating why
 - Logo placement uses the shared classes: default bottom-left, `ie-logo-tr` for top-right, `ie-logo-br` for bottom-right; do not write per-slide logo rules unless a documented clash requires it
-- `ie-auto-fit` only shrinks content, never enlarges it, and floors at 0.50; a fit scale below 0.75 means the slide should be split or simplified
+- `ie-auto-fit` only shrinks content, never enlarges it, and floors at 0.50; aim for 0.85 or higher, and split or simplify below 0.75
 - Inside a `safe-frame`, `ie-reveal-fit.js` widens and heightens the scaled box by `1 / scale`, so scaled content always spans the frame margin to margin; never size a box with `var(--fit-scale)` in slide CSS, `scripts/check_deck.py` fails it
 - Do not run custom scaling logic, and keep all deck JavaScript scoped to the slide it serves
 
-## Slide Structure
-
-Every slide is a top-level section with a stable id:
+## Slide structure
 
 ```html
-<section id="session-03-market-sizing" class="ie-slide [variant] [pattern]" data-transition="fade">
+<section id="market-sizing" class="ie-slide ie-light ie-logo-tr" data-design-style="refined" data-transition="fade">
 ```
 
-- The id is kebab-case, starts with its session prefix, and never changes once referenced
-- Every normal slide has one `.ie-logo` block, one main layout block, and one clear student-facing message
-- Sessions sit between the course sentinels, each inside one paired `SESSION NN START` and `SESSION NN END` comment, with `NN` matching the roadmap session number
-- Every session opens with a title slide, a purpose, and an adaptable agenda slide using `ie-agenda-stack`
-- Quote slides using `ie-quote-slide` show the quotation and attribution only: no takeaway, takeaway card, or visible source line
+- The id is stable kebab-case and never changes once referenced; an existing session prefix is only an anchor and does not assign a session
+- Every normal slide has one `.ie-logo`, one main layout block and one student-facing message
+- All slides sit between the course sentinels, with no nested sections
+- In `markers` mode each session sits in one paired `SESSION NN START` and `SESSION NN END` comment whose number matches the roadmap
+- In `agenda` mode the professor's agenda slides define sessions; omit numbered markers and record only confirmed groups in the roadmap
+- Agenda slides use `ie-agenda-stack`; a session opens with a title, purpose and agenda when the approved scope includes them
+- Quote slides show the quotation and attribution only
 
-## Slide Aliases
+## Refined style
 
-- Repeat an identical slide with `<section id="new-id" data-slide-ref="canonical-id"></section>`, never with copied HTML
-- An alias points directly at a canonical slide, never at another alias, and keeps its own unique id
-- Edit the canonical slide only; the resolver copies attributes and namespaces descendant ids per alias
+The one style for every new slide and every redesign. It is minimal in surface and rich in explanation: remove clutter, keep the imagery, diagrams, charts and depth that teach.
+
+Declare `data-design-style="refined"` on the section. The static check then rejects older filled cards on that slide. With `"designStyle": "refined"` in `deck.config.json`, every slide must declare it, except the backlog counted by `legacySlides`, which may only go down.
+
+### Reference values
+
+Start from gallery patterns 35 to 39 in `slide_patterns.html`: statistics, process, architecture, dashboard and evidence.
+
+| Element | Treatment | Class or token |
+| --- | --- | --- |
+| Panel, row or tile | 1 px hairline, 8 px corners, translucent surface | `ie-card-quiet` |
+| The one key item | 3 px lime left edge | `ie-card-quiet is-key`, `--ie-card-bar` |
+| Separate or cross-cutting item | Dashed hairline | `ie-card-quiet is-cross` |
+| Column divider | Hairline | `ie-hairline-left` |
+| Diagram rail or connector | 2 px | `--ie-diagram-stroke` |
+| Panel heading | 24 px, sentence case, line height 1.15 | Heading level that fits the outline |
+| Body text | 21 px, line height 1.32, never below 19 px | `ie-text-quiet` |
+| Small label or kicker | 15 px, tracked uppercase, 14 to 17 px allowed | `ie-label` |
+| Order or family number | 15 px index, only when order matters | `ie-index` |
+| Statistic | 56 px, weight 300; 64 px for one hero figure | `ie-stat`, `ie-stat is-hero` |
+| Evidence tag | Solid for observed, dashed for modelled or illustrative | `ie-tag`, `ie-tag is-model` |
+| Horizontal bars | Zero baseline, one highlighted row, direct values | `ie-bars` |
+| Linked brand mark | One named action | `ie-logo-btn` |
+| Spacing | 20 to 28 px between groups, 20 to 26 px inside panels | Grid gap and padding |
+
+### Surfaces and accents
+
+- No shadow, gradient, top bar, filled card, thick rule or decorative border
+- Use a panel only when it groups something; a hairline, column or space often does the job
+- Mark one key item per slide; small semantic labels and one chart series may reuse the accent
+- On light slides use the darker green tokens for text and chart marks, because lime on white fails contrast
+- Shared classes own colour, border, radius and surface; slide CSS sets only layout and spacing
+- Keep text, icons and images fully opaque; never set `opacity` on a panel
+- States keep one meaning across the deck: dashed for separate, modelled or blocked; faded dashed for disposable; lime for the key item or a passing outcome
+
+### Refined frame
+
+- Put the heading, one `ie-body` and an optional takeaway strip inside `safe-frame` and `ie-auto-fit`; `ie-body` takes all the free height
+- Let the main visual fill that height with its own grid; never leave a short stack above an empty lower half, and never pad or enlarge text only to fill space
+- Keep peer headings, baselines, icons and logos aligned
+
+### Display statements
+
+- One short claim or figure may fill the slide at 76 to 150 px, weight 300 to 800, when the statement itself is the message
+- Add a `Display exception` comment on the scoped rule, keep one supporting line and a source, and use it at most once per section
+
+### Motion
+
+- The slide transition is the standard fade
+- Motion is allowed only when it explains something, plays once when the slide opens and never hides required content
+
+| Purpose | Class | Duration |
+| --- | --- | --- |
+| A second beat, such as the turn in a statement | `ie-motion-rise` | 0.5 s |
+| Data magnitude, such as bars growing from zero | `ie-motion-grow` | 0.65 s |
+| Causal order, such as steps in a chain | `ie-motion-step` | 0.45 s |
+
+- Set the order with `--d`, for example `style="--d:.14s"`, and finish the whole sequence within 1.2 s
+- The shared classes switch off for reduced motion and print; a slide-local animation must do the same
+- No looping, bouncing, parallax or decorative motion; a click-by-click reveal still needs the professor's request
+
+### Visual explanation
+
+- Give each explanatory slide one dominant visual that shows a relationship, mechanism, comparison, scale or result; icons beside paragraphs and boxes around bullets do not count
+- Vary structures across a session, and never repeat one pattern on more than two consecutive content slides outside a deliberate sequence
+- A dashboard answers one question: one lead view, aligned supporting views, one shared period and unit
+- Title, quote, agenda, code, activity and genuine reference slides keep the format that serves them
+- Every arrow, lane and box is factually true
+
+### Visual evidence and accessibility
+
+- Identify the source, date or period, population, units and relevant denominator of data graphics; distinguish measured results, estimates and explicitly labelled illustrative data
+- Match the chart to the question: bars or dots for category comparisons, lines for change over time, distributions for spread and scatter plots for relationships
+- Use a zero baseline for bars; disclose non-zero or logarithmic axes where appropriate, keep scales comparable across related views and retain uncertainty that affects the conclusion
+- Label important values, series, axes and units directly where practical; use readable labels and redundant cues such as line style or shape so colour never carries meaning alone
+- Give informative images a meaningful short alternative; provide an accessible description or data table for essential values and relationships that short alternative text cannot convey
+- Keep required evidence visible in the normal slide and print view; tooltips, hover states and modals hold optional detail only
+- Preserve authentic source graphics; generated illustrations must never impersonate measured plots, real screenshots, official logos or source documents
+- Tag modelled, estimated and illustrative values on the slide with `ie-tag is-model`
+
+References: [complex images, World Wide Web Consortium](https://www.w3.org/WAI/tutorials/images/complex/) and [charts, Government Analysis Function](https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-charts/).
 
 ## Variants
 
@@ -61,8 +141,7 @@ Rules:
 - Normal content slides use `safe-frame` with one `ie-auto-fit` inside it
 - Choose the safe frame inset with one modifier class on the `safe-frame` element, never with a slide-scoped rule: default (no modifier, 86 px top, 96 px sides, 130 px bottom), `safe-frame--open` (88 / 96 / 96 / 96 px), `safe-frame--dense` (74 / 84 / 70 / 84 px) for tables, checklists, and rubrics, or `safe-frame--full-bleed` (0 px) for quote and full-canvas slides
 - A slide whose content cannot fit legibly in any variant keeps a scoped inset rule with a `Safe frame exception` comment stating why; never shrink text to fit a variant
-- Every quote slide uses one size: `source-quote` or `ie-quote-text` at 50 px light italic, `ie-quote-emphasis` for the lime bold phrases, and a 30 px attribution that starts with `- `; only a quote over 40 words adds `source-quote--long` (30 px); any other size needs a `Display exception` comment on its scoped rule
-- Cards on light slides use `ie-card-light` (white, hairline border, lime top bar, navy text), or `ie-card-light--side` for a wide callout; never fill cards with solid navy on a light slide
+- Every quote slide uses one size: `source-quote` or `ie-quote-text` at 50 px light italic, `ie-quote-emphasis` for the lime bold phrases, and a 30 px attribution that starts with `- `; only a quote over 40 words adds `source-quote--long` (30 px); any other size needs a `Display exception` comment on its scoped rule and its rendered value on the element, for example `data-display-exception="36px"`; keep quote text 16 px clear of a portrait
 - Full-bleed media cards use `ie-card--media-bleed` on the card, `ie-card-media--full-bleed` on the media wrapper, and `ie-card-overlay--full-width` on the quote or text overlay
 - Full-bleed card images set width and height to 100 %, remove inherited max-width, max-height, and horizontal margins, and run from the card's inner left border to its inner right border
 - Full-width overlays use the same inner left and right edges; never rely on the browser's default blockquote width, margin, or max-width
@@ -78,33 +157,9 @@ Rules:
 - Titles and subtitles are left-aligned
 - Use image-only slides only when intentionally designed
 
-## Links and click targets
-
-
-### Standard icon buttons
-
-- Use the standard download button for file downloads, following [Downloads](#downloads), pattern-27
-- Use the standard GitHub icon button for GitHub destinations when no visible text name is requested, following pattern-34; preserve an explicitly requested text label
-- Use `ie-github-btn` with a local `media/brands/github-official.svg` carrying `ie-github-icon`; this is the official GitHub brand mark used in the professor's reference
-- Keep the shared 42 x 42 px button, 24 x 24 px mark, 8 px corner radius, 16 px heading gap, lime hover and visible 2 px keyboard-focus outline
-- Place title-side links in `ie-title-with-link`; the existing `ie-title-with-download` heading class remains supported and can contain either control
-- Choose `ie-github-btn--dark` on an actual dark surface; use the default treatment on a light surface, and check normal, hover and keyboard-focus contrast
-- Use an anchor with a GitHub `href`, a destination-specific `aria-label`, a `title` tooltip, `target="_blank"` and `rel="noopener noreferrer"`; keep the mark's `alt=""` because the anchor names the action
-- GitHub buttons navigate to their destination; reserve `download` and `data-download-source` for file downloads
-
-```html
-<h2 class="ie-title-with-link">Project resources
-  <a class="ie-github-btn" href="https://github.com/OWNER/REPOSITORY"
-     target="_blank" rel="noopener noreferrer"
-     aria-label="Open the project repository on GitHub" title="Open repository on GitHub">
-    <img class="ie-github-icon" src="media/brands/github-official.svg" alt="">
-  </a>
-</h2>
-```
-
 ## Grid
 
-Template standard since 2.1.0: every element sits on a gridline. The canonical lines below are shared by the patterns in `slide_patterns.html`. `scripts/check_browser_qa.py` enforces them on `index.html` and fails the run on a breach; other decks, including the gallery, only warn.
+Every element sits on a gridline. `scripts/check_browser_qa.py` enforces them on `index.html` and fails the run on a breach; other decks, including the gallery, only warn.
 
 Vertical lines (x):
 
@@ -140,18 +195,49 @@ Rules:
 - Repeated families (agenda, checkpoint, rubric, checklist, core tool, applied example) share identical lines from slide to slide, so nothing jumps on a page turn
 - Quote copy starts at x 96 px, y 154 px, 800 px wide at most
 - A new layout may add a gridline when the design needs it: align every element on the slide to it, reuse it across the family, and record it in this table when a second slide uses it
+- Mark a labelled diagram with `data-diagram-clearance`, its connectors with `data-diagram-connector` and a full-height layout with `data-layout-fill` to have the browser check their clearance and closing gap
 - A slide that cannot follow the grid carries `data-grid-exception="<reason>"` on its section; the browser QA reports the reason instead of failing. Keep exceptions rare and specific
 
-## Sources And Citations
+## Clash-free layout
 
-- Every footnote-style source uses `.ie-source-line`, bottom left, outside the 96 px content margin; use `.is-wrap` for a second line
-- Place the logo top right on any slide with a source line
-- The source colour follows the section background class; a slide whose scoped CSS changes the bottom-left background sets the colour explicitly and is contrast-checked
-- Record source details for photos, quotations, and screenshots in visible citations or an approved source record, never only in speaker notes
-- `.ie-source-line` is the one reserved place at the bottom of a slide for both Sources and Notes; a Source cites where a claim or figure comes from, a Note spells out an abbreviation or a term used inline. Never render either as a separate block, and never place one above the title, context bar, table, or main content
-- Mark the term that needs a note with a small superscript number at the point it appears, using `<sup class="ie-note-marker">1</sup>`; repeat the same number in the Notes text at the bottom that explains it, wrapped in the same `ie-note-marker` class so both ends match in size
-- Number notes in the order their markers first appear on the slide, starting at 1; reuse the same number for a repeated marker
-- Order inside `.ie-source-line`: `Sources: ...` first, then `Notes: ...` after it. Show only `Notes: ...` when the slide has notes but no sources, and only `Sources: ...` when it has sources but no notes; never show an empty `Sources:` or `Notes:` label
+Hard rule, tested on every slide by `scripts/check_browser_qa.py`, which fails the run on any breach.
+
+- No text, image, or takeaway strip may overlap the IE logo
+- No takeaway strip may overlap any other text, image, table, or figure
+- The tolerance is 3 px; anything larger is a failure, not a warning
+- Fix a clash by simplifying or moving content, or with a slide-scoped margin; never hide the collision by shrinking the logo or clipping content
+- Inspect the screenshot of every changed slide as well, because the test measures boxes and a person judges whether the result looks right
+
+## Key takeaway strips
+
+A takeaway is any closing message, rule or question below the content. It is optional when the visual already makes the point. When present it is always one of two strips, enforced by the stylesheet and both checks.
+
+| Surface | Background | Left edge | Text |
+| --- | --- | --- | --- |
+| Light or image-light slide | White at 40 % opacity | 8 px lime | Navy |
+| Dark slide | White at 10 % opacity | 10 px lime | White |
+
+- One size: 24 px (22 to 26 px allowed), weight 400, line height 1.25, padding 12 px 24 px, left aligned
+- One message of under 20 words, with no bold, lime text, inline code or final full stop
+- Shared classes: `ie-band`, `ie-takeaway`, `deck-takeaway-card`, `ie-compare-takeaway`, `ie-lr-takeaway-left`, `ie-lr-takeaway-right`, `ie-lr-takeaway-shared`, `ie-process-takeaway` and `ie-step-takeaway`
+- A course-specific class also carries `ie-takeaway`; older course classes are listed in `takeawayClasses` in `deck.config.json`, never in the shared registries
+- Slide CSS may set margin and position only; colour, background, border and size belong to the shared rule
+- A new shared strip class goes in the stylesheet, `STRIP_CLASSES` and the browser `STRIP` selector together
+
+## Text
+
+- Titles 3 to 7 words where possible, never 12 or more
+- Body text 45 words or fewer per slide, sentence case, active voice; annotated diagrams may go over when each label stays short
+- Body text is regular weight; bold is reserved for titles, headings, subheadings, and structural markers
+- Emphasis inside prose uses colour, for example lime or the pattern's `*-emphasis` class, never `<strong>`
+- No em dash characters, and bullet lines never end with a full stop
+
+## Colour
+
+- Use only the palette tokens in `ie-scitech-reveal.css`: navy, white, off-white, dark, dark green, lime, scitech green, mint, soft grey, and the documented semantic tokens
+- For translucency use the channel tokens, for example `rgb(var(--ie-navy-950-rgb) / 0.2)`; never a new hex value
+- When an accent fails contrast on its background, most often lime or scitech green on a light slide, derive a darker variant of the same hue and confirm WCAG AA, 4.5 to 1 for body text, before using it
+- Charts and diagrams use the same palette, with axis labels and legends at 18 px or larger
 
 ## Tables
 
@@ -169,106 +255,45 @@ Rules:
 - A table that names tools, products, or brands shows each mark in its first column with the shared brand-mark classes: `ie-table-brand-cell` on the `td`, `ie-table-brand` around the mark and name, `ie-table-brand-link` linking the mark to the official page (`target="_blank" rel="noopener noreferrer"` and an `aria-label` naming the destination), `ie-table-brand-name`, and optional `ie-table-brand-note`; see `slide_patterns.html` pattern-31
 - Store brand marks locally under `media/brands/`, record the official source and retrieval date in an HTML comment beside the rows, give the mark an empty `alt` because the visible name carries the meaning, and use a Tabler icon without a link for a generic or default row
 
-## Colour
+## Sources and citations
 
-- Use only the palette tokens in `ie-scitech-reveal.css`: navy, white, off-white, dark, dark green, lime, scitech green, mint, soft grey, and the documented semantic tokens
-- For translucency use the channel tokens, for example `rgb(var(--ie-navy-950-rgb) / 0.2)`; never a new hex value
-- When an accent fails contrast on its background, most often lime or scitech green on a light slide, derive a darker variant of the same hue and confirm WCAG AA, 4.5 to 1 for body text, before using it
-- Charts and diagrams use the same palette, with axis labels and legends at 18 px or larger
+- Cite the actual document, dataset, publication or official product page, never the professor, a user, an AI or an instruction
+- Every footnote-style source uses `.ie-source-line`, bottom left, outside the 96 px content margin; use `.is-wrap` for a second line
+- Place the logo top right on any slide with a source line
+- The source colour follows the section background class; a slide whose scoped CSS changes the bottom-left background sets the colour explicitly and is contrast-checked
+- Record source details for photos, quotations, and screenshots in visible citations or an approved source record, never only in speaker notes
+- `.ie-source-line` is the one reserved place at the bottom of a slide for both Sources and Notes; a Source cites where a claim or figure comes from, a Note spells out an abbreviation or a term used inline. Never render either as a separate block, and never place one above the title, context bar, table, or main content
+- Mark the term that needs a note with a small superscript number at the point it appears, using `<sup class="ie-note-marker">1</sup>`; repeat the same number in the Notes text at the bottom that explains it, wrapped in the same `ie-note-marker` class so both ends match in size
+- Number notes in the order their markers first appear on the slide, starting at 1; reuse the same number for a repeated marker
+- Order inside `.ie-source-line`: `Sources: ...` first, then `Notes: ...` after it. Show only `Notes: ...` when the slide has notes but no sources, and only `Sources: ...` when it has sources but no notes; never show an empty `Sources:` or `Notes:` label
 
-## Key Takeaway Strips
+## Links and click targets
 
-Template standard since 2.1.0. These rules are strict, and `ie-scitech-reveal.css`, `scripts/check_deck.py`, and `scripts/check_browser_qa.py` all enforce them.
+- Give each resource one descriptive action, such as `Watch video` or the document title; the address stays in `href` and is never printed on the slide
+- Keep the card, illustration and description passive; attach the action to the link or button, never to the whole card or section
+- Keep a visible keyboard focus and an accessible label that names the destination
+- Do not add a second link to a destination the slide already links
 
-- Every key takeaway message at the bottom of a slide that sits in a strip uses exactly one of two looks
-- Light or image-light slide: clear white at 40 % opacity, 8 px lime left edge, navy text, reference `slide_patterns.html` pattern-08
-- Dark slide: white at 10 % opacity, 10 px lime left edge, white text, reference `slide_patterns.html` pattern-24
-- Nothing else: no solid navy, no grey, no opaque white, no lime or green tint, no gradient, no top or bottom border, no second variant
-- Every bottom takeaway is a strip: a text-only closing line with no background is no longer allowed; a takeaway is any closing message, key message, rule, or question that sits below the content of a slide
-- One size for every strip in the deck: 24 px, weight 400, line height 1.25, padding 12 px 24 px, left aligned; the allowed range is 22 to 26 px and the browser QA fails anything outside it
-- Never use bold, lime text, or a larger size to make a takeaway louder; hierarchy comes from position and the strip, not from type size
-- The shared strip classes are `ie-band`, `ie-takeaway`, `deck-takeaway-card`, `ie-compare-takeaway`, `ie-lr-takeaway-left`, `ie-lr-takeaway-right`, `ie-lr-takeaway-shared`, `ie-process-takeaway`, and `ie-step-takeaway`
-- A course-specific takeaway class must also carry `ie-takeaway` (for example `class="ie-takeaway s5-loop-takeaway"`); never add course class names to the shared registries
-- A new shared takeaway pattern must be added to the standard blocks in `ie-scitech-reveal.css` and to `STRIP_CLASSES` in `scripts/check_deck.py` and the `STRIP` selector in `scripts/check_browser_qa.py` before use; the browser QA scans fragments in their revealed state, so a hidden takeaway is tested too
-- Slide-scoped CSS in `index.html` loads after the shared file, so it can override the standard; keep slide-scoped rules to margins and positions and never set colour, background, border, or font size on a strip
-- Never set a background or border on a strip in slide-scoped CSS or inline; the shared block uses `!important` and the static check fails inline styles
-- The `is-solid` variant is retired and fails the static check
+### Standard icon buttons
 
-## Clash-Free Layout
+- Use the standard download button for file downloads, following [Downloads](#downloads), pattern-27
+- Use the standard GitHub icon button for GitHub destinations when no visible text name is requested, following pattern-34; preserve an explicitly requested text label
+- Use `ie-github-btn` with a local `media/brands/github-official.svg` carrying `ie-github-icon`
+- Keep the shared 42 x 42 px button, 24 x 24 px mark, 8 px corner radius, 16 px heading gap, lime hover and visible 2 px keyboard-focus outline
+- Place title-side links in `ie-title-with-link`; the existing `ie-title-with-download` heading class remains supported and can contain either control
+- Choose `ie-github-btn--dark` on an actual dark surface; use the default treatment on a light surface, and check normal, hover and keyboard-focus contrast
+- Use an anchor with a GitHub `href`, a destination-specific `aria-label`, a `title` tooltip, `target="_blank"` and `rel="noopener noreferrer"`; keep the mark's `alt=""` because the anchor names the action
+- GitHub buttons navigate to their destination; reserve `download` and `data-download-source` for file downloads
 
-Hard rule, tested on every slide by `scripts/check_browser_qa.py`, which fails the run on any breach.
-
-- No text, image, or takeaway strip may overlap the IE logo
-- No takeaway strip may overlap any other text, image, table, or figure
-- The tolerance is 3 px; anything larger is a failure, not a warning
-- Fix a clash by simplifying or moving content, or with a slide-scoped margin; never hide the collision by shrinking the logo or clipping content
-- Inspect the screenshot of every changed slide as well, because the test measures boxes and a person judges whether the result looks right
-
-## Design Quality Bar
-
-Apply the visual-scope contract in [Design preservation and visual quality](layout_playbook.md#design-preservation-and-visual-quality) before using these quality criteria to change an existing slide
-
-Template standard since 2.1.0. These rules sit on top of every rule above; `instructions/layout_playbook.md`, section Design excellence, explains how to meet them.
-
-- Passing the gates is the floor, not the goal: every new or changed slide must be the clearest, most visually compelling version of its message that these rules allow
-- Draw the shape of the content: order, branching, layers, ownership, spectrum, magnitude or a file tree becomes a diagram, lanes, stack, axis, stat cards or tree; plain tables and rows of identical cards are for genuine reference data only
-- Vary layout patterns and surface treatments across a session: do not repeat the same content pattern on more than two consecutive content slides outside a deliberate sequence, and never fall back to bare `<ol>` or `<ul>` lists or repetitive plain text cards when a pattern in `slide_patterns.html` fits
-- Tailor copy and item counts to the chosen pattern's geometry: populate all 5 rows of `.ie-compare-list` without slide-scoped `.ie-compare` overrides, keep `.ie-process-label` headings on one line so peer descriptions share one baseline, keep `.ie-roadmap` subtitles on a single line clear of stage highlights, and aim for `.ie-auto-fit` scales of `0.85` or higher
-- Balance the safe frame: preserve intentional negative space and focal hierarchy; investigate unexplained empty bands, but do not inflate spacing, enlarge text, or redistribute an accepted composition solely to meet a frame-occupancy heuristic
-- Use the available vertical span on new slides and approved layout repairs: distribute the main visual or content between the heading and the reserved footer area. A body and takeaway compressed beneath the title with a large unexplained lower blank band fails Design QA, even when fit checks pass. Keep the title, logo, source line and safe-frame anchors on their canonical gridlines; follow [Vertical composition](layout_playbook.md#vertical-composition)
-- Body text is 19 px or larger; uppercase tracked labels of 14 to 17 px are for phases, kickers and axis ends only
-- One focal point per slide: at most one key card, key row, badge or lime-tinted element
-- A takeaway strip holds one message; move a second line to the lead, and keep inline `<code>` out of strips because the strip layout drops the spaces around it
-- Visual states keep one meaning across the deck: dashed border for separate, cross-cutting or blocked; faded dashed for disposable or generated; lime border or tint for the key item or a passing outcome
-- Every arrow, lane and box is factually true; a diagram implying a wrong flow, owner or output fails the Logic QA
-- Motion stays the standard fade; a reveal sequence still needs the professor's request
-- Render and inspect the full-size screenshot before reporting; for existing slides apply the baseline comparison and improvement/preservation pass defined in `instructions/layout_playbook.md`, section Design preservation and visual quality
-
-## Text
-
-- Titles 3 to 7 words where possible, never 12 or more
-- Body text 45 words or fewer per slide, sentence case, active voice
-- Body text is regular weight; bold is reserved for titles, headings, subheadings, and structural markers
-- Emphasis inside prose uses colour, for example lime or the pattern's `*-emphasis` class, never `<strong>`
-- No em dash characters, and bullet lines never end with a full stop
-- Final takeaways stay under 20 words, active, with no final full stop
-
-## Interaction
-
-- Reveal.js fragments only when the professor or the approved brief explicitly asks for a reveal sequence
-- Speaker notes follow the Course Profile in `AGENTS.md` and `deck.config.json`; when forbidden, no `<aside class="notes">`, `class="notes"`, or hidden presenter comments
-- `ie-tooltip` for optional one-sentence definitions of 12 words or fewer, with `tabindex="0"`, `data-tooltip`, and an `aria-label` holding the term and definition; never hide required meaning in a tooltip
-- D3 is the chart library, loaded at a pinned version only in decks that use it; Mermaid diagrams render on Reveal `ready` and `slidechanged`
-- One chart or diagram per slide, with one clear message
-- See `instructions/ie_slide_examples.md` for working code, math, chart, diagram, download, alias, and roadmap snippets
-
-### Key-takeaway image modal
-
-- Use this pattern only when an optional, source-specific image adds context or evidence to the slide
-- Bind the interaction to the exact key takeaway strip, never to the whole slide, its parent layout, or an unrelated card
-- Use the shared hooks `ie-image-modal-trigger`, `ie-image-modal`, `ie-image-modal-content`, `ie-image-modal-img`, and optionally `ie-image-modal-link` and `ie-image-modal-trigger-icon`; `ie-components.js` wires the behaviour, so never write a slide-local initialiser
-- The trigger always shows the shared "CLICK FOR IMAGE" pill on its right edge, so the presenter knows the takeaway opens an image; add the Tabler thin `eye.svg` as `ie-image-modal-trigger-icon` before the text for a stronger cue. Never hide, restyle, or relabel the pill per slide
-- Point the trigger at its dialog with `aria-controls="<modal id>"`
-- Give the takeaway `role="button"`, `tabindex="0"`, and an action-focused `aria-label`; give the modal `role="dialog"`, `aria-modal="true"`, `aria-hidden="true"`, and an informative label
-- Give an informative image a concise `alt`; use an empty `alt` only when adjacent visible text already conveys the image meaning
-- Open on click, Enter, and Space; close on Escape, overlay or outside click, and `slidechanged`
-- Keep the modal absolutely positioned inside the same section so it does not alter slide layout or fit measurement
-- Use a local image asset with no runtime network dependency, and hide the modal in print mode
-- Validate the closed and open states at 1600 x 900, including keyboard, outside-click, Escape, slide-change, overflow, and console checks
-
-## Code And Live Demo Slides
-
-Template standard since November 2026. Gallery pattern-33 is the reference; `instructions/ie_slide_examples.md`, section Live Demo Slide, holds the markup.
-
-- Code, configuration files and terminal output always use the shared `ie-code` figure: a dark terminal-style panel with a file-name bar, 18 px monospace text and the shared highlight spans; never a screenshot of code and never a new highlight.js block
-- A live demo or a code walkthrough uses the live demo slide: `ie-slide ie-dark ie-logo-tr`, `safe-frame safe-frame--dense`, a title starting with `Demo` (or `Demo N:`) of 3 to 7 words, one `ie-demo-lead` line, one `ie-demo-grid`, and one `ie-band ie-demo-band` takeaway
-- The grid holds two columns: the change on the left as an `is-before` figure (dashed, faded, the code being replaced) above an `is-after` figure (lime top bar, the target), and the proof on the right as one `is-run` terminal figure with the real commands and their output; use `ie-demo-grid--wide-left` when the code lines are longer than the terminal lines, `ie-demo-grid--wide-right` when the After code is the widest
-- A demo that only runs commands may replace the code column with an `ie-demo-legend` that explains the output; a demo whose output lines are wider than a column puts the terminal full width under the grid with `ie-demo-terminal`
-- Every output line on a demo slide comes from actually running the code shown; shorten with `...`, never invent a result. Keep the runnable demo in the course's class exercises folder with a step-by-step demo script
-- Place one demo slide after the explanation slides of each topic, so every topic closes with its proof; all demo slides in a block share the same layout, so nothing jumps between them
-- Lines must fit their column without clipping: about 80 characters in the wide column, 52 in the narrow one, 78 in a full-width terminal at 17 px; shorten or split code instead of shrinking it, and keep `ie-auto-fit` at 0.85 or higher
-- An annotated file on a light or dark slide (for example `config.yaml` or `.env`) uses the same `ie-code` figure, with `ie-tooltip` hot spots on the keys
-- Build figures with `python scripts/code_figure.py` instead of hand-escaping code; slide-scoped CSS may only add margins or a font size between 17 and 19 px, never restyle the figure
+```html
+<h2 class="ie-title-with-link">Project resources
+  <a class="ie-github-btn" href="https://github.com/OWNER/REPOSITORY"
+     target="_blank" rel="noopener noreferrer"
+     aria-label="Open the project repository on GitHub" title="Open repository on GitHub">
+    <img class="ie-github-icon" src="media/brands/github-official.svg" alt="">
+  </a>
+</h2>
+```
 
 ## Downloads
 
@@ -282,6 +307,45 @@ Template standard since November 2026. Gallery pattern-33 is the reference; `ins
 - Generate and refresh payloads with `python scripts/sync_downloads.py`; never use a relative or external navigable URL, a new-window target, or an `onclick` handler for a download
 - Prove the action with `scripts/check_browser_qa.py`: over both `file://` and HTTP, save the exact filename and source bytes with no popup, new tab, or same-tab navigation; an exception changes only presentation, never this behaviour
 - See `instructions/ie_slide_examples.md` for the implementation and `instructions/browser_qa.md` for validation commands
+
+## Interaction
+
+- Reveal.js fragments only when the professor or the approved brief explicitly asks for a reveal sequence
+- Speaker notes follow the Course Profile in `AGENTS.md` and `deck.config.json`; when forbidden, no `<aside class="notes">`, `class="notes"`, or hidden presenter comments
+- `ie-tooltip` for optional one-sentence definitions of 12 words or fewer, with `tabindex="0"`, `data-tooltip`, and an `aria-label` holding the term and definition; never hide required meaning in a tooltip
+- D3 is the chart library, loaded at a pinned version only in decks that use it; Mermaid diagrams render on Reveal `ready` and `slidechanged`
+- See `instructions/ie_slide_examples.md` for working code, math, chart, diagram, download, alias, and roadmap snippets
+
+### Image modal
+
+- Use it for one optional, source-specific image that adds context or evidence; required evidence stays visible on the slide and in print
+- The trigger is the exact takeaway strip, or the chart or figure that the modal enlarges; never the whole slide, a layout wrapper or an unrelated card
+- A strip trigger keeps the shared "CLICK FOR IMAGE" pill; a `figure` trigger needs no pill, but shows a short visible cue such as `Click to enlarge` in its caption
+- Use the shared `ie-image-modal-*` classes with `aria-controls`; `ie-components.js` wires click, Enter, Space, Escape, outside click and slide change, so add no local script
+- Give the trigger `role="button"`, `tabindex="0"` and an action label; give the dialog `role="dialog"`, `aria-modal="true"`, `aria-hidden="true"` and a label
+- Keep the dialog in the same section with a local image, and check it closed and open at 1600 x 900
+
+## Code and live demo slides
+
+Gallery pattern-33 is the reference; `instructions/ie_slide_examples.md`, section Live Demo Slide, holds the markup.
+
+- Code, configuration files and terminal output always use the shared `ie-code` figure: a dark terminal-style panel with a file-name bar, 18 px monospace text and the shared highlight spans; never a screenshot of code and never a new highlight.js block
+- A live demo or a code walkthrough uses the live demo slide: `ie-slide ie-dark ie-logo-tr`, `safe-frame safe-frame--dense`, a title starting with `Demo` (or `Demo N:`) of 3 to 7 words, one `ie-demo-lead` line, one `ie-demo-grid`, and one `ie-band ie-demo-band` takeaway
+- The grid holds two columns: the change on the left as an `is-before` figure (dashed, faded, the code being replaced) above an `is-after` figure (lime top bar, the target), and the proof on the right as one `is-run` terminal figure with the real commands and their output; use `ie-demo-grid--wide-left` when the code lines are longer than the terminal lines, `ie-demo-grid--wide-right` when the After code is the widest
+- A demo that only runs commands may replace the code column with an `ie-demo-legend` that explains the output; a demo whose output lines are wider than a column puts the terminal full width under the grid with `ie-demo-terminal`
+- Every output line on a demo slide comes from actually running the code shown; shorten with `...`, never invent a result. Keep the runnable demo in the course's class exercises folder with a step-by-step demo script
+- Place one demo slide after the explanation slides of each topic, so every topic closes with its proof; all demo slides in a block share the same layout, so nothing jumps between them
+- Lines must fit their column without clipping: about 80 characters in the wide column, 52 in the narrow one, 78 in a full-width terminal at 17 px; shorten or split code instead of shrinking it, and keep `ie-auto-fit` at 0.85 or higher
+- An annotated file on a light or dark slide (for example `config.yaml` or `.env`) uses the same `ie-code` figure, with `ie-tooltip` hot spots on the keys
+- Build figures with `python scripts/code_figure.py` instead of hand-escaping code; slide-scoped CSS may only add margins or a font size between 17 and 19 px, never restyle the figure
+- `data-teaching-mode="explanation"` marks a slide that only explains commands, and `"demo"` marks one that runs them; the static check rejects a Run it panel on the first and requires one on the second
+- When a slide pairs commands with variants, use `data-command-comparison`, `data-command-summary` and `data-command-variants` so the check can match them in order
+
+## Slide aliases
+
+- Repeat an identical slide with `<section id="new-id" data-slide-ref="canonical-id"></section>`, never with copied HTML
+- An alias points directly at a canonical slide, never at another alias, and keeps its own unique id
+- Edit the canonical slide only; the resolver copies attributes and namespaces descendant ids per alias
 
 ## Assets
 
@@ -297,6 +361,6 @@ Template standard since November 2026. Gallery pattern-33 is the reference; `ins
 - On mixed backgrounds, choose from the actual region beneath the logo
 - Never add the school name as text next to the logo; the lockup contains it
 
-## Protected Files
+## Protected files
 
 Do not modify `ie-reveal-fit.js`, `slide-aliases.js`, `ie-components.js`, `logos/`, or `backgrounds/` unless the task is explicitly about them.

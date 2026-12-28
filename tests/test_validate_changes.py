@@ -6,7 +6,7 @@ from unittest.mock import patch
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from validate_changes import css_dependencies, deck_parts, make_plan, qa_python  # noqa: E402
+from validate_changes import class_consumers, css_dependencies, deck_parts, digest, make_local, make_plan, qa_python, remember, since_pass  # noqa: E402
 
 
 def deck(copy="Alpha", css="#a .card { padding: 4px; }", script="start()"):
@@ -101,6 +101,38 @@ class SelectionTests(unittest.TestCase):
         new = deck(css=".card { color: blue; } .card { color: red; }")
         self.assertTrue(make_plan(["index.html"], old, new).full_browser)
 
+    def test_moved_scoped_style_block_keeps_slide_move_targeted(self):
+        local = "<style>#b .card { color: red; }</style>"
+        old = deck(css=".card { color: blue; }").replace("<section id='b'>", local + "<section id='b'>")
+        old = old.replace("<section id='c'", "<style>.card { padding: 4px; }</style><section id='c'")
+        sections, _ = deck_parts(old)
+        block = local + sections["b"]
+        new = old.replace(block, "").replace(sections["c"], sections["c"] + block)
+        plan = make_plan(["index.html"], old, new, available_tests={"test_template_standards"})
+        self.assertEqual(plan.slides, ["a", "b", "c"])
+        self.assertTrue(plan.static and plan.downloads)
+        self.assertFalse(plan.full_browser or plan.gallery or plan.tests or plan.full_tests)
+
+    def test_local_cascade_reorder_crossing_shared_rules_checks_only_its_slide(self):
+        old = deck(css="#a .card { color: red; } .card { color: blue; }")
+        new = deck(css=".card { color: blue; } #a .card { color: red; }")
+        plan = make_plan(["index.html"], old, new)
+        self.assertEqual(plan.slides, ["a"])
+        self.assertFalse(plan.full_browser)
+
+    def test_cascade_reorder_between_disjoint_slides_has_no_rendering_impact(self):
+        old = deck(css="#a .card { color: red; } #b .card { color: blue; }")
+        new = deck(css="#b .card { color: blue; } #a .card { color: red; }")
+        plan = make_plan(["index.html"], old, new)
+        self.assertFalse(plan.slides or plan.full_browser)
+
+    def test_cascade_reorder_between_overlapping_slide_scopes_is_targeted(self):
+        old = deck(css=":is(#a, #b) .card { color: red; } #b .card { color: blue; }")
+        new = deck(css="#b .card { color: blue; } :is(#a, #b) .card { color: red; }")
+        plan = make_plan(["index.html"], old, new)
+        self.assertEqual(plan.slides, ["b"])
+        self.assertFalse(plan.full_browser)
+
     def test_css_import_changes_require_full_rendering(self):
         old = deck(css="@import url('old.css');")
         new = deck(css="@import url('new.css');")
@@ -177,6 +209,9 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(plan.tests, ["test_commit_scope", "test_validate_changes"])
         self.assertFalse(plan.full_tests)
 
+    def test_deleted_test_file_is_not_run(self):
+        self.assertEqual(make_plan(["tests/test_gone.py"], deck(), deck(), available_tests={"test_tools"}).tests, [])
+
     def test_unmapped_tool_changes_run_the_full_suite(self):
         self.assertTrue(make_plan(["scripts/new_tool.py"], deck(), deck()).full_tests)
 
@@ -201,6 +236,32 @@ class SelectionTests(unittest.TestCase):
         for new in (deck().replace("id='b'", "id='a'"), deck().replace("</section>", "", 1)):
             with self.subTest(new=new):
                 self.assertTrue(make_plan(["index.html"], deck(), new).full_browser)
+
+
+class LocalCheckTests(unittest.TestCase):
+    def test_shared_change_never_scans_the_whole_deck_locally(self):
+        plan = make_plan(["ie-scitech-reveal.css", "scripts/new_tool.py"], deck(), deck())
+        due = make_local(plan)
+        self.assertFalse(plan.full_browser or plan.gallery or plan.full_tests)
+        self.assertIn("Shared rendering dependency changed: ie-scitech-reveal.css", due)
+
+    def test_copy_edit_leaves_no_full_check_due(self):
+        plan = make_plan(["index.html"], deck(), deck(copy="New"))
+        self.assertEqual((make_local(plan), plan.slides), ([], ["a"]))
+
+    def test_shared_rule_change_samples_slides_that_use_it(self):
+        sections = {f"s{i}": f"<section id='s{i}'><p class='tag x'></p></section>" for i in range(9)} | {"z": "<section id='z'></section>"}
+        self.assertEqual(class_consumers(".tag{color:red}", ".tag{color:blue}", sections, 3), ["s0", "s1", "s2"])
+
+    def test_passed_work_is_skipped_until_it_changes_or_the_commit_moves(self):
+        with TemporaryDirectory() as folder, patch("validate_changes.ROOT", Path(folder)):
+            root, state = Path(folder), Path(folder) / "state"
+            (root / "a.css").write_text("1", encoding="utf-8")
+            remember(state, "h1", {"a.css": digest(root / "a.css")}, "passed")
+            self.assertEqual(since_pass(state, "h1", ["a.css", "index.html"], "head"), (["index.html"], "passed"))
+            self.assertEqual(since_pass(state, "h2", ["a.css"], "head"), (["a.css"], "head"))
+            (root / "a.css").write_text("2", encoding="utf-8")
+            self.assertEqual(since_pass(state, "h1", ["a.css"], "head"), (["a.css"], "passed"))
 
 
 if __name__ == "__main__":

@@ -11,7 +11,30 @@ import check_deck  # noqa: E402
 import sync_downloads  # noqa: E402
 
 
+class StudentPortabilityTests(unittest.TestCase):
+    def test_rejects_instructor_file_link(self) -> None:
+        self.assertTrue(check_deck.find_personal_setup_violations(
+            '<a href="file:///C:/Users/example/project">Open</a>'))
+
+    def test_allows_student_platform_choices(self) -> None:
+        self.assertEqual(check_deck.find_personal_setup_violations(
+            '<p>Windows, macOS or Windows Subsystem for Linux (WSL)</p>'), [])
+
+
 class StaticQATests(unittest.TestCase):
+    def test_agenda_mode_rejects_numbered_session_blocks(self) -> None:
+        report = check_deck.Report()
+        source = '<!-- SESSION 01 START --><section id="topic"></section><!-- SESSION 01 END -->'
+        check_deck.check_session_boundaries(source, report, {"sessionBoundaries": "agenda"}, "index.html")
+        self.assertEqual(len(report.errors), 1)
+        self.assertIn("agenda-defined sessions", report.errors[0])
+
+    def test_agenda_mode_accepts_historical_id_prefixes_without_session_assignment(self) -> None:
+        report = check_deck.Report()
+        source = '<section id="session-14-backup"></section><section id="session-01-agenda"></section>'
+        check_deck.check_session_boundaries(source, report, {"sessionBoundaries": "agenda"}, "index.html")
+        self.assertEqual(report.errors, [])
+
     def test_template_passes_static_qa(self) -> None:
         result = subprocess.run([sys.executable, "scripts/check_deck.py"], cwd=ROOT,
                                 capture_output=True, text=True)
@@ -36,6 +59,16 @@ class StaticQATests(unittest.TestCase):
         self.assertIn("full stop", joined)
         self.assertIn("do not combine", joined)
         tmp.unlink()
+
+    def test_encoding_guard_rejects_mojibake_and_allows_valid_unicode(self) -> None:
+        for corrupted in ("wrong " + chr(0x00C2) + " middle dot",
+                          "wrong " + chr(0x00C3) + chr(0x00A9),
+                          "wrong " + chr(0x00E2) + chr(0x20AC) + chr(0x2122),
+                          "wrong " + chr(0xFFFD)):
+            with self.subTest(corrupted=repr(corrupted)):
+                self.assertIsNotNone(check_deck.MOJIBAKE.search(corrupted))
+        valid = "arrow " + chr(0x2192) + ", accent Politécnica, separator " + chr(0x00B7)
+        self.assertIsNone(check_deck.MOJIBAKE.search(valid))
 
 
 class TypeScaleTests(unittest.TestCase):
@@ -83,7 +116,8 @@ class TakeawayStandardTests(unittest.TestCase):
     def test_browser_qa_enforces_the_grid(self) -> None:
         source = (ROOT / "scripts" / "check_browser_qa.py").read_text(encoding="utf-8")
         for token in ("data-grid-exception", "[96, 84]", "[86, 88, 74]", "does not sit on a gridline",
-                      "(n(b.l, 48) && n(b.b, 852))", "grid_strict"):
+                      "(n(b.l, 48) && n(b.b, 852))", "slide.classList.contains('ie-media-split')",
+                      "ie-media-split logo must use the bottom-right position", "grid_strict"):
             self.assertIn(token, source)
         rules = (ROOT / "instructions" / "slide_rules.md").read_text(encoding="utf-8")
         self.assertIn("## Grid", rules)
@@ -169,6 +203,43 @@ class StandardsGuardTests(unittest.TestCase):
         self.assertEqual(len(violations["fit"]), 1)
         self.assertEqual(len(violations["keyrow"]), 1)
 
+    def test_glass_card_surface_is_locked(self) -> None:
+        source = (
+            "<style>.reveal section#s1 .lane.ie-card-glass { background: rgba(255,255,255,0.8); opacity: .9; }"
+            ".reveal section#s1 .lane.ie-card-glass { padding: 8px; }</style>"
+            '<div class="ie-card-glass" style="background:#fff">x</div>'
+        )
+        violations = check_deck.find_css_guard_violations(source)
+        self.assertEqual(len(violations["glass"]), 1)
+        self.assertEqual(violations["glass"][0]["properties"], ["background", "opacity"])
+        self.assertEqual(len(check_deck.find_markup_guard_violations(source)), 1)
+        clean = '<style>.reveal section#s1 .lane { padding: 8px; }</style><div class="ie-card-glass lane">x</div>'
+        self.assertEqual(check_deck.find_css_guard_violations(clean)["glass"], [])
+        self.assertEqual(check_deck.find_markup_guard_violations(clean), [])
+
+    def test_glass_lock_ignores_children_of_the_card(self) -> None:
+        source = "<style>.reveal section#s1 .ie-card-glass .icon { background: var(--ie-navy-950); }</style>"
+        self.assertEqual(check_deck.find_css_guard_violations(source)["glass"], [])
+
+    def test_card_top_bar_stays_thin(self) -> None:
+        source = (
+            "<style>.reveal section#s1 .card { border-top: 6px solid var(--ie-navy-900); }"
+            ".reveal section#s2 .card { border-top: var(--ie-card-bar) solid var(--ie-navy-900); }"
+            ".reveal section#s3 .card { border-top: 2px solid var(--ie-navy-900); }"
+            ".reveal section#s4 .card { border-top-width: 5px; }"
+            ".reveal section#s5 .rail::after { border-top: 8px solid var(--ie-navy-900); }"
+            "/* bar exception: divider */ .reveal section#s6 .rule { border-top: 7px solid var(--ie-navy-900); }</style>"
+        )
+        found = check_deck.find_css_guard_violations(source)["bar"]
+        self.assertEqual([item["width"] for item in found], [6.0, 5.0])
+
+    def test_thick_bar_fails_on_refined_slides_and_warns_on_the_backlog(self) -> None:
+        css = "<style>.reveal section#s1 .card { border-top: 6px solid var(--ie-navy-900); }</style>"
+        for tag, errors, warnings in (('<section id="s1" data-design-style="refined">', 1, 0), ('<section id="s1">', 0, 1)):
+            report = check_deck.Report()
+            check_deck.check_css_guards(css + tag + "</section>", report, "index.html")
+            self.assertEqual((len(report.errors), len(report.warnings)), (errors, warnings))
+
     def test_quote_weight_needs_exception(self) -> None:
         source = "<style>.reveal .ie-slide.slide-1 .ie-quote-emphasis { font-weight: 400; }</style>"
         self.assertEqual(len(check_deck.find_css_guard_violations(source)["quote"]), 1)
@@ -211,13 +282,16 @@ class StandardsGuardTests(unittest.TestCase):
 
 
 class DownloadSyncTests(unittest.TestCase):
-    def test_patterns_download_payload_matches_source(self) -> None:
-        total, stale, errors = sync_downloads.process(ROOT / "slide_patterns.html", check=True)
-        self.assertEqual((stale, errors), (0, []))
-        self.assertGreaterEqual(total, 1)
+    def test_download_payloads_match_their_sources(self) -> None:
+        found = 0
+        for deck in ("index.html", "slide_patterns.html"):
+            total, stale, errors = sync_downloads.process(ROOT / deck, check=True)
+            self.assertEqual((stale, errors), (0, []), deck)
+            found += total
+        self.assertGreaterEqual(found, 1)
 
     def test_data_uri_round_trip(self) -> None:
-        source = ROOT / "examples" / "downloads" / "example-prompt.md"
+        source = ROOT / "README.md"
         uri = sync_downloads.data_uri(source)
         self.assertTrue(uri.startswith("data:text/markdown;charset=utf-8;base64,"))
         self.assertEqual(base64.b64decode(uri.split(",", 1)[1]), source.read_bytes())

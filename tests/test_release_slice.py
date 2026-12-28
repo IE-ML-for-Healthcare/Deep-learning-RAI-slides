@@ -60,6 +60,42 @@ class ParseCutoffTests(unittest.TestCase):
 
 
 class StructureTests(unittest.TestCase):
+    def test_accepts_agenda_defined_deck_without_session_markers(self) -> None:
+        text = deck(
+            '<section id="session-01-opening"><h2>Opening</h2></section>\n'
+            '<!-- DECK CATALOG: Backup, unassigned -->\n'
+            '<section id="session-14-old-plan"><h2>Backup</h2></section>'
+        )
+        structure = parse_source(text)
+        self.assertEqual([slide.element_id for slide in structure.slides],
+                         ["session-01-opening", "session-14-old-plan"])
+        self.assertEqual(structure.sessions, ())
+
+    def test_slices_agenda_defined_deck_by_positions_with_alias_fallback(self) -> None:
+        text = deck(
+            '<section id="agenda"><h2>Current agenda</h2></section>\n'
+            '<section id="recall" data-slide-ref="backup-example"></section>\n'
+            '<!-- DECK CATALOG: Backup, unassigned -->\n'
+            '<section id="backup-example"><h2>Example</h2></section>'
+        )
+        structure = parse_source(text)
+        for selection in (parse_cutoff("2/3", "publish", 3),
+                          parse_pdf_selection("2 - 2/3", "pdf", 3)):
+            with self.subTest(selection=selection.raw):
+                output = reconstruct(text, structure, selection)
+                sliced = parse_source(output)
+                self.assertEqual([slide.element_id for slide in sliced.slides],
+                                 ["agenda", "recall"] if selection.start == 1 else ["recall"])
+                output = add_range_alias_fallback(output, text, structure, selection)
+                self.assertIn("fallbackMarkup", output)
+
+    def test_markerless_deck_still_rejects_slide_outside_course_sentinels(self) -> None:
+        text = deck('<section id="inside"></section>')
+        text = text.replace("<!-- COURSE SESSION CONTENT START -->",
+                            '<section id="outside"></section>\n<!-- COURSE SESSION CONTENT START -->')
+        with self.assertRaisesRegex(ReleaseSliceError, "outside the course content sentinels"):
+            parse_source(text)
+
     def test_template_index_is_release_ready(self) -> None:
         structure = parse_source((ROOT / "index.html").read_text(encoding="utf-8"))
         self.assertGreater(len(structure.slides), 0)

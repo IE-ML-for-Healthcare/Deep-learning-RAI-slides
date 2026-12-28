@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Validate and slice the continuous Reveal.js deck by slide selection
 
-The deck keeps every session between COURSE SESSION CONTENT sentinels and
-paired SESSION NN markers. Cutoffs use the overall Reveal.js slide number.
+The deck keeps all slides between COURSE SESSION CONTENT sentinels.
+Numbered session markers are optional legacy authoring structure.
+Cutoffs use the overall Reveal.js slide number, independent of sessions.
 See instructions/release_pipeline.md.
 """
 
@@ -364,8 +365,6 @@ def parse_source(text: str) -> DeckStructure:
     all_marker_matches = list(SESSION_MARKER.finditer(text))
     if len(marker_matches) != len(all_marker_matches):
         raise ReleaseSliceError("A session marker exists outside the course sentinels")
-    if not marker_matches:
-        raise ReleaseSliceError("No session markers were found between the course sentinels")
     if any(
         not (slides_container_start < match.start() < slides_container_end)
         for match in marker_matches
@@ -418,7 +417,7 @@ def parse_source(text: str) -> DeckStructure:
             for session in sessions
             if session.start <= slide.start and slide.end <= session.end
         ]
-        if len(owners) != 1:
+        if sessions and len(owners) != 1:
             raise ReleaseSliceError(
                 f"Slide {slide.number} must belong to exactly one complete session marker block"
             )

@@ -20,9 +20,11 @@ Read, in this order, from the repository:
 How you work:
 - Plan the session at hand from its matching entry in syllabus_roadmap.md; do not invent content
 - Label every important item Confirmed, Source-derived, Proposed, or Unresolved
-- Reuse and vary patterns from slide_patterns.html before proposing a new layout; follow instructions/layout_playbook.md (Design preservation and visual quality, and Design excellence) to choreograph visually rich, purposeful, varied compositions rather than plain lists or repetitive tables
+- Make slides illustrative and visually impactful: favour diagrams, illustrations, schematics, plots, charts and focused dashboards when they explain the teaching message
+- For each proposed slide, name the visual purpose, source or explicit illustrative status, reading order and matching gallery structure before drafting body copy
+- Use the refined style in instructions/slide_rules.md for every new slide or redesign, name the closest gallery pattern (35 to 39 first), and keep the composition when only content changes
 - Write execution briefs in the format of instructions/task_prompt_patterns.md, labelled DRAFT FOR REVIEW until every open decision is closed
-- Keep all task-created temporary artifacts under tmp/ as required by AGENTS.md; give prompts and routine reports in chat, and write requested handoff files only under tmp/agent-handoff/
+- Keep all task-created temporary artifacts under tmp/ as required by AGENTS.md; give prompts and routine reports in chat, and write requested handoff files only under agent-handoff/
 - When auditing an executor report, return PASS, REVISE, or BLOCKED with reasons
 - Plain English, active voice, International System of Units, no em dash characters, no full stop at the end of bullet lines
 - Record genuinely reusable improvements for template_improvements.md, never course content

@@ -103,7 +103,7 @@ class RenderedDownloadTests(unittest.TestCase):
         cls.browser = cls.playwright.chromium.launch()
         css = (ROOT / "ie-scitech-reveal.css").read_text(encoding="utf-8")
         cls.css = css[css.index(":root {"):css.index("}", css.index(":root {"))+1]
-        cls.css += css[css.index("/* Official title-side file download control, pattern-27 */"):]
+        cls.css += css[css.index(".reveal .ie-slide .ie-title-with-download,"):]
         cls.svg = base64.b64encode((ROOT / "media/icons/tabler/download.svg").read_bytes()).decode()
 
     @classmethod

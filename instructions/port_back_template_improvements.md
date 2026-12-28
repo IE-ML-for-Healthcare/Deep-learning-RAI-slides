@@ -36,3 +36,15 @@ Report:
 4. Validation results
 5. Then update the course repository template_improvements.md entries to "Ported", with the template commit
 ```
+
+## Send template updates to a course
+
+Run this in the course repository after the template change is committed:
+
+```bash
+python scripts/sync_template.py <template path> --check   # list shared files that differ
+python scripts/sync_template.py <template path>           # update them
+python scripts/validate_changes.py --full
+```
+
+It never touches the Course Profile, `deck.config.json`, slides, media, the roadmap or `scripts/course_checks.py`. A `"runtime": "v4"` course keeps its own stylesheet and scripts and receives only the refined block and patterns.

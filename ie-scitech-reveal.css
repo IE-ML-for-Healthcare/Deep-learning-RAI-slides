@@ -39,6 +39,11 @@
   --ie-mint-rgb:       183 228 199;
   --ie-shadow-rgb:     0 0 0;
 
+  /* Accent and connector widths, plus the compatibility glass surface. Set only here */
+  --ie-card-bar:       3px;
+  --ie-diagram-stroke: 2px;
+  --ie-card-glass-bg:  rgb(var(--ie-white-rgb) / 0.35);
+
   /* Canvas and spacing */
   --ie-slide-w:        1600px;
   --ie-slide-h:         900px;
@@ -617,7 +622,7 @@ html.print-pdf .reveal .ie-title .ie-title-block.ie-auto-fit { height: auto !imp
   min-width: 0;
   align-items: center;
   justify-content: center;
-  border-top: 5px solid var(--ie-scitech-lime);
+  border-top: var(--ie-card-bar) solid var(--ie-scitech-lime);
   background: rgb(var(--ie-navy-950-rgb) / 0.88);
   color: var(--ie-white);
   font-size: 24px;
@@ -699,14 +704,14 @@ html.print-pdf .reveal .ie-title .ie-title-block.ie-auto-fit { height: auto !imp
   line-height: 1.34;
 }
 
-/* Standard light card: the one card style for content on light slides.
+/* Compatibility light card for slides that still await migration. New slides use ie-card-quiet.
    White surface, hairline border, 7 px lime top bar, soft shadow, navy text.
    Add ie-card-light--side for a wide callout with a lime bar on the left instead of the top.
    Never fill cards with solid navy on a light slide; use this class or the ie-card-* colours above. */
 .reveal .ie-slide .ie-card-light {
   box-sizing: border-box;
   border: 1px solid rgba(0, 0, 36, 0.10);
-  border-top: 7px solid var(--ie-scitech-lime);
+  border-top: var(--ie-card-bar) solid var(--ie-scitech-lime);
   background: var(--ie-white);
   box-shadow: 0 6px 18px rgba(0, 0, 36, 0.06);
   color: var(--ie-navy-950);
@@ -715,6 +720,26 @@ html.print-pdf .reveal .ie-title .ie-title-block.ie-auto-fit { height: auto !imp
 .reveal .ie-slide .ie-card-light.ie-card-light--side {
   border-top: 1px solid rgba(0, 0, 36, 0.10);
   border-left: 8px solid var(--ie-scitech-lime);
+}
+
+/* Compatibility surface for slides that still await migration. New slides use ie-card-quiet.
+   scripts/check_deck.py fails any slide-scoped background, opacity or backdrop-filter on it. */
+.reveal .ie-slide .ie-card-glass {
+  box-sizing: border-box;
+  border: 1.5px solid rgb(var(--ie-navy-950-rgb) / 0.12);
+  border-top: var(--ie-card-bar) solid var(--ie-navy-900);
+  border-radius: 10px;
+  background: var(--ie-card-glass-bg);
+  box-shadow: 0 6px 18px rgb(var(--ie-navy-950-rgb) / 0.05);
+  color: var(--ie-navy-950);
+}
+
+/* Glass card, side variant: a wide callout or list row with a 6 px navy left bar instead of the top bar.
+   Same fixed surface; a state is shown by recolouring the bar, for example border-left-color lime for the key row. */
+.reveal .ie-slide .ie-card-glass.ie-card-glass--side {
+  border-top: 1.5px solid rgb(var(--ie-navy-950-rgb) / 0.12);
+  border-left: 6px solid var(--ie-navy-900);
+  border-radius: 0 10px 10px 0;
 }
 
 .reveal .ie-card-white    { background: var(--ie-white);         color: var(--ie-navy-950); }
@@ -1099,7 +1124,7 @@ html.print-pdf .reveal .ie-title .ie-title-block.ie-auto-fit { height: auto !imp
   justify-content: center;
   min-width: 0;
   padding: 30px 30px 28px;
-  border-top: 8px solid var(--ie-scitech-lime);
+  border-top: var(--ie-card-bar) solid var(--ie-scitech-lime);
   background: var(--ie-navy-950);
   color: var(--ie-white);
 }
@@ -1148,7 +1173,7 @@ html.print-pdf .reveal .ie-title .ie-title-block.ie-auto-fit { height: auto !imp
   min-width: 0;
   padding-bottom: 30px;
   border: 2px solid rgb(var(--ie-navy-950-rgb) / 0.14);
-  border-top: 8px solid var(--ie-scitech-green);
+  border-top: var(--ie-card-bar) solid var(--ie-scitech-green);
   background: rgb(var(--ie-navy-950-rgb) / 0.05);
 }
 
@@ -1255,7 +1280,7 @@ html.print-pdf .reveal .ie-title .ie-title-block.ie-auto-fit { height: auto !imp
   min-height: 436px;
   padding: 40px 26px 26px;
   border: 2px solid rgb(var(--ie-navy-950-rgb) / 0.14);
-  border-top: 7px solid var(--ie-scitech-green);
+  border-top: var(--ie-card-bar) solid var(--ie-scitech-green);
   background: rgb(var(--ie-white-rgb) / 0.8);
 }
 
@@ -2354,7 +2379,7 @@ html.print-pdf .reveal .ie-title .ie-title-block.ie-auto-fit { height: auto !imp
   min-height: 0;
   padding: 28px 34px;
   overflow: hidden;
-  border-top: 5px solid var(--ie-scitech-lime);
+  border-top: var(--ie-card-bar) solid var(--ie-scitech-lime);
   background: rgb(var(--ie-navy-950-rgb) / 0.76);
 }
 
@@ -2763,12 +2788,12 @@ html.print-pdf .reveal .ie-title .ie-title-block.ie-auto-fit { height: auto !imp
 }
 
 .reveal .ie-slide.ie-compare-dark .ie-compare-col.is-a {
-  border-top: 6px solid rgb(var(--ie-white-rgb) / 0.42);
+  border-top: var(--ie-card-bar) solid rgb(var(--ie-white-rgb) / 0.42);
 }
 
 .reveal .ie-slide.ie-compare-dark .ie-compare-col.is-b {
   background: rgb(var(--ie-lime-rgb) / 0.09);
-  border-top: 6px solid var(--ie-scitech-lime);
+  border-top: var(--ie-card-bar) solid var(--ie-scitech-lime);
 }
 
 .reveal .ie-slide.ie-compare-dark .ie-compare-head {
@@ -3787,8 +3812,10 @@ html.print-pdf .reveal .ie-roadmap .ie-rm-artifact {
 */
 .reveal .slides section.ie-slide .ie-image-modal-trigger {
   position: relative;
-  padding-right: 170px !important;
   cursor: pointer;
+}
+.reveal .slides section.ie-slide .ie-image-modal-trigger:not(figure) {
+  padding-right: 170px !important;
 }
 .reveal .slides section.ie-slide .ie-image-modal-trigger::after {
   position: absolute;
@@ -4107,3 +4134,205 @@ html.print-pdf .reveal .slides section.ie-slide .ie-image-modal-trigger::after {
 .reveal .ie-slide .ie-demo-legend-code { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 19px; font-weight: 700; color: var(--ie-scitech-lime); }
 .reveal .ie-slide .ie-demo-legend p { margin: 0; font-size: 19px; line-height: 1.3; color: var(--ie-white); }
 .reveal .ie-slide .ie-demo-legend p span { display: block; font-size: 15px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: color-mix(in srgb, var(--ie-white) 62%, transparent); }
+
+/* ==========================================================================
+   REFINED STYLE START
+   The one default for every new or redesigned slide (instructions/slide_rules.md,
+   section Refined style; gallery patterns 35 to 39). Hairlines, 8 px corners, no
+   shadow, no top bar, one lime accent. scripts/sync_template.py copies this block
+   into a course that keeps its own older stylesheet.
+   ========================================================================== */
+.reveal .ie-slide {
+  --ie-card-radius: 8px;
+  --ie-hairline-color: color-mix(in srgb, var(--ie-navy-950) 12%, transparent);
+  --ie-hairline: 1px solid var(--ie-hairline-color);
+  --ie-text-quiet: color-mix(in srgb, var(--ie-navy-950) 80%, transparent);
+  --ie-text-muted: color-mix(in srgb, var(--ie-navy-950) 55%, transparent);
+}
+.reveal .ie-slide.ie-dark {
+  --ie-hairline-color: color-mix(in srgb, var(--ie-white) 18%, transparent);
+  --ie-text-quiet: color-mix(in srgb, var(--ie-white) 84%, transparent);
+  --ie-text-muted: color-mix(in srgb, var(--ie-white) 62%, transparent);
+}
+
+/* Quiet card: rows, panels and tiles */
+.reveal .ie-slide .ie-card-quiet {
+  box-sizing: border-box;
+  border: var(--ie-hairline);
+  border-radius: var(--ie-card-radius);
+  background: var(--ie-card-glass-bg, color-mix(in srgb, var(--ie-white) 35%, transparent));
+  color: var(--ie-navy-950);
+}
+.reveal .ie-slide.ie-dark .ie-card-quiet {
+  background: color-mix(in srgb, var(--ie-white) 6%, transparent);
+  color: var(--ie-white);
+}
+/* The single key item: 3 px lime left edge */
+.reveal .ie-slide .ie-card-quiet.is-key {
+  border-left: var(--ie-card-bar, 3px) solid var(--ie-scitech-lime);
+}
+/* Cross-cutting or separate item: dashed hairline */
+.reveal .ie-slide .ie-card-quiet.is-cross {
+  border: 1px dashed color-mix(in srgb, currentColor 40%, transparent);
+}
+
+/* Hairline column divider inside a quiet row */
+.reveal .ie-slide .ie-hairline-left {
+  border-left: var(--ie-hairline);
+}
+
+/* Index numerals: show order or link a slide family (01, 02 ... or +) */
+.reveal .ie-slide .ie-index {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: color-mix(in srgb, currentColor 45%, transparent);
+}
+
+/* Quiet secondary text for supporting labels, tool names and descriptions */
+.reveal .ie-slide .ie-text-quiet { color: var(--ie-text-quiet); }
+.reveal .ie-slide .ie-text-muted { color: var(--ie-text-muted); }
+
+/* Linked brand logo tile: one explicit click target per tool */
+.reveal .ie-slide .ie-logo-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  border: var(--ie-hairline);
+  border-radius: var(--ie-card-radius);
+  background: var(--ie-white);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.reveal .ie-slide .ie-logo-btn:hover {
+  border-color: var(--ie-scitech-lime);
+  box-shadow: 0 0 0 2px var(--ie-scitech-lime);
+}
+.reveal .ie-slide .ie-logo-btn:focus-visible {
+  outline: 2px solid var(--ie-navy-950);
+  outline-offset: 2px;
+}
+.reveal .ie-slide.ie-dark .ie-logo-btn:focus-visible { outline-color: var(--ie-scitech-lime); }
+.reveal .ie-slide .ie-logo-btn img {
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  object-fit: contain;
+}
+
+/* Refined frame: header, a body that owns the free height, then the takeaway */
+.reveal .slides section.ie-slide .ie-auto-fit:has(> .ie-body) {
+  display: flex;
+  flex-direction: column;
+}
+.reveal .slides section.ie-slide .ie-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  margin-top: 22px;
+}
+.reveal .slides section.ie-slide .ie-body + .ie-band { flex: 0 0 auto; margin-top: 20px; }
+
+/* Tracked label above a figure or heading */
+.reveal .ie-slide .ie-label {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--ie-text-quiet);
+}
+
+/* Evidence tag: solid for observed, is-model dashed for modelled or illustrative, is-accent for the key one */
+.reveal .ie-slide .ie-tag {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  align-self: start;
+  justify-self: start;
+  padding: 4px 10px;
+  border: 1px solid var(--ie-hairline-color);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ie-text-quiet);
+}
+.reveal .ie-slide .ie-tag.is-model { border-style: dashed; }
+.reveal .ie-slide .ie-tag.is-accent { border-color: currentColor; color: var(--ie-navy-950); }
+.reveal .ie-slide.ie-dark .ie-tag.is-accent { color: var(--ie-scitech-lime); }
+
+/* Light statistic: size carries the weight, not boldness */
+.reveal .ie-slide .ie-stat {
+  margin: 0;
+  font-size: 56px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: inherit;
+}
+.reveal .ie-slide .ie-stat.is-hero { font-size: 64px; }
+
+/* Horizontal bars from a zero baseline. Set --w on each .ie-bar as its share of the axis maximum */
+.reveal .ie-slide .ie-bars {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 18px;
+  margin: 0;
+}
+.reveal .ie-slide .ie-bars-row {
+  display: grid;
+  grid-template-columns: var(--ie-bars-label, 180px) minmax(0, 1fr) var(--ie-bars-value, 80px);
+  gap: 16px;
+  align-items: center;
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--ie-text-quiet);
+}
+.reveal .ie-slide .ie-bars-track {
+  height: 30px;
+  border-left: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.reveal .ie-slide .ie-bar {
+  width: var(--w);
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: color-mix(in srgb, currentColor 45%, transparent);
+  transform-origin: left center;
+}
+.reveal .ie-slide .ie-bars-value { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.reveal .ie-slide .ie-bars-row.is-key { color: var(--ie-navy-950); }
+.reveal .ie-slide .ie-bars-row.is-key .ie-bar { background: var(--ie-roadmap-green, var(--ie-scitech-green)); }
+.reveal .ie-slide.ie-dark .ie-bars-row.is-key { color: var(--ie-scitech-lime); }
+.reveal .ie-slide.ie-dark .ie-bars-row.is-key .ie-bar { background: var(--ie-scitech-lime); }
+
+/* Purposeful motion, played once when the slide opens. Set --d for the delay.
+   rise: a second beat. grow: data magnitude. step: causal order */
+@keyframes ie-motion-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes ie-motion-grow { from { transform: scaleX(0); } }
+@keyframes ie-motion-step { from { opacity: 0; transform: translateX(-10px); } }
+.reveal .slides section.ie-slide.present .ie-motion-rise { animation: ie-motion-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both; }
+.reveal .slides section.ie-slide.present .ie-motion-grow { animation: ie-motion-grow 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both; transform-origin: left center; }
+.reveal .slides section.ie-slide.present .ie-motion-step { animation: ie-motion-step 0.45s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal .slides section.ie-slide [class*="ie-motion-"] { animation: none !important; }
+}
+html.print-pdf .reveal .slides section.ie-slide [class*="ie-motion-"] { animation: none !important; }
+
+/* Image modal opened from a chart or figure: the whole image is the target, so the text pill is not needed */
+.reveal .slides section.ie-slide figure.ie-image-modal-trigger::after { content: none; }
+/* REFINED STYLE END */

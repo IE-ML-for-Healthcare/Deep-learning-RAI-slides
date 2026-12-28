@@ -6,6 +6,14 @@ Decide what visual asset a slide should use, where it comes from, and whether it
 
 Preserve identity, normalise generic symbolism. Keep a source's diagram, photo, screenshot, or logo. Replace a generic symbol such as an idea, phone, warning, or target with a consistent Tabler icon when its meaning stays accurate.
 
+## Explanatory illustrations
+
+- Choose the visual for what it explains: diagrams and schematics for mechanisms, authentic images or screenshots for context, and charts for quantitative evidence
+- Preserve original source graphics when identity or evidence matters; create a new explanatory illustration when the task calls for one
+- Use generated imagery as a clearly illustrative asset, never as a substitute for measured data, an authentic interface, an official mark or documentary evidence
+- Prefer editable diagrams and charts when authoring new explanations; retain readable labels and their source data or construction
+- Apply [Visual evidence and accessibility](slide_rules.md#visual-evidence-and-accessibility) before accepting an informative visual
+
 ## Decision flow
 
 1. Inspect the actual visual; never infer it from a filename or slide title
@@ -75,6 +83,6 @@ Run `python scripts/check_svg.py <file.svg>` on every SVG that is extracted, exp
 
 ## Accessibility
 
-- Informative visual: concise alternative text giving its meaning
+- Informative visual: concise alternative text giving its meaning; for complex charts and diagrams, also provide an accessible description or data table for essential information that a short alternative cannot convey
 - Functional visual: alternative text giving its action
 - Redundant or decorative visual: empty `alt=""`

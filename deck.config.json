@@ -3,5 +3,8 @@
   "contentAuthority": "syllabus_roadmap.md",
   "publicUrl": "",
   "pdfPrefix": "Deck_Slides",
-  "speakerNotes": "forbidden"
+  "speakerNotes": "forbidden",
+  "designStyle": "refined",
+  "legacySlides": 47,
+  "sessionBoundaries": "markers"
 }

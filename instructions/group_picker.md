@@ -8,7 +8,7 @@ A small pill button, top right corner by default, that on click spins for about 
 
 ## Trigger phrases
 
-Any of these mean the same task: "insert a randomiser", "insert a randomizer", "add a group picker", "add the student picker". Treat "on slide 42" or "slide #42" as the slide's position in the deck, counted from 1 including every top-level `<section>`; confirm the exact `id` before editing, for example by counting sections or asking the professor.
+Any of these mean the same task: "insert a randomiser", "insert a randomizer", "add a group picker", "add the student picker". Treat "on slide 42" or "slide #42" as the Reveal.js position defined in `AGENTS.md`, section Slide Positions; resolve it with `python scripts/slide_at.py 42` before editing.
 
 ## Roster: source of truth and how to regenerate it
 
@@ -46,14 +46,14 @@ No other markup or script registration is needed. The shared init function scans
 - CSS: the `.s-picker` block at the end of `ie-scitech-reveal.css`, a self-contained, reusable component using only palette tokens
 - Roster loading, spin animation, and slide-change reset: the group picker functions inside `ie-components.js`, wired automatically by `IEComponents.init()`, the same call every deck already makes; no extra script tag or registration step is needed in a deck built from this template
 - Roster generation: `scripts/sync_group_roster.py`, following the same pattern as `scripts/sync_downloads.py`
-- Roster data and example: `groups.csv` at the repository root holds placeholder names only, and `slide_patterns.html` (`#pattern-28-group-picker`) demonstrates the picker; `scripts/sync_group_roster.py` defaults to updating `slide_patterns.html`
+- Roster data and example: `groups.csv` at the repository root holds placeholder names only, and `slide_patterns.html` (`#pattern-28-group-picker`) demonstrates the picker
 
 ## Starting a new course from this template
 
 1. Replace `groups.csv` with that course's real group-members export
 2. Add the `.s-picker` button markup to whichever slides in `index.html` need it
 3. Run `python scripts/sync_group_roster.py --deck index.html` (repeat `--deck` for every deck that should carry the picker)
-4. Once the course deck is the one that matters day to day, update `scripts/sync_group_roster.py`'s `DEFAULT_DECKS` to point at it, so a plain `python scripts/sync_group_roster.py` with no `--deck` flag targets it directly
+4. After that, a plain `python scripts/sync_group_roster.py` updates every deck that carries the roster markers
 
 ## Rules
 

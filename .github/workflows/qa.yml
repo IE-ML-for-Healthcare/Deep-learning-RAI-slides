@@ -11,6 +11,11 @@ on:
 permissions:
   contents: read
 
+# A newer push replaces the run still in progress, so the latest commit gets the full check
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   commit_scope:
     # Coordination policy applies before integrating an agent branch, not to

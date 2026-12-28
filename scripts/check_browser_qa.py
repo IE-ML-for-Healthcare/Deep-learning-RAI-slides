@@ -36,12 +36,15 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import math
 import sys
 import time
 from pathlib import Path
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from qa_common import ROOT, WAIT_FOR_REVEAL, install_cdn_mirror  # noqa: E402
+from qa_common import ROOT, load_config, WAIT_FOR_REVEAL, install_cdn_mirror  # noqa: E402
 
 SLIDE_SCAN_JS = """
 (args) => {
@@ -95,6 +98,7 @@ SLIDE_SCAN_JS = """
       node = node.parentElement;
     }
   });
+  const LEGACY_LOGO = false;
   const STRIP = '.ie-band, .ie-takeaway, .deck-takeaway-card, .ie-compare-takeaway, .ie-lr-takeaway-left, .ie-lr-takeaway-right, .ie-lr-takeaway-shared, .ie-process-takeaway, .ie-step-takeaway';
   const isDark = slide.matches('.ie-dark, .ie-bg-dark-abstract, .ie-bg-dark-science, .ie-bg-green-dark-left, .ie-compare-dark');
   const want = isDark ? { a: 0.1, w: 10 } : { a: 0.4, w: 8 };
@@ -155,6 +159,39 @@ SLIDE_SCAN_JS = """
       if (hit(it.box, sb)) report.clashes.push(label(it.el) + ' clashes with the takeaway strip ' + label(strip));
     });
   });
+  // Opt-in diagram checks use rendered label boxes and sampled connector geometry
+  report.diagrams = Array.from(slide.querySelectorAll('svg[data-diagram-clearance]')).filter(visible).map(svg => ({
+    labels: Array.from(svg.querySelectorAll('text')).filter(visible).map(el => {
+      const r = el.getBoundingClientRect();
+      return {text: el.textContent.trim(), box: [r.left / scale, r.top / scale, r.right / scale, r.bottom / scale]};
+    }),
+    connectors: Array.from(svg.querySelectorAll('[data-diagram-connector]')).map(path => {
+      const length = path.getTotalLength(), matrix = path.getScreenCTM();
+      return Array.from({length: Math.ceil(length) + 1}, (_, i) => {
+        const p = path.getPointAtLength(Math.min(i, length));
+        const q = new DOMPoint(p.x, p.y).matrixTransform(matrix);
+        return [q.x / scale, q.y / scale];
+      });
+    })
+  }));
+  report.content_boxes = [];
+  if (slide.hasAttribute('data-layout-fill')) {
+    slide.querySelectorAll('.ie-card-glass, .ie-card-quiet').forEach(card => {
+      const outer = card.getBoundingClientRect();
+      card.querySelectorAll('h3,p,code').forEach(el => {
+        if (!visible(el) || el.closest('.ie-card-glass, .ie-card-quiet') !== card) return;
+        const r = el.getBoundingClientRect();
+        report.content_boxes.push({text: el.textContent.trim(),
+          parent: [outer.left / scale, outer.top / scale, outer.right / scale, outer.bottom / scale],
+          child: [r.left / scale, r.top / scale, r.right / scale, r.bottom / scale]});
+      });
+    });
+  }
+  report.closing_gap = null;
+  if (slide.hasAttribute('data-layout-fill')) {
+    const frame = slide.querySelector('.safe-frame'), strip = slide.querySelector(STRIP);
+    if (frame && strip) report.closing_gap = (frame.getBoundingClientRect().bottom - strip.getBoundingClientRect().bottom) / scale;
+  }
   // Deck standards: tables, quotes and cards must follow the shared system
   report.standards = [];
   const note = (message) => report.standards.push(message);
@@ -174,7 +211,10 @@ SLIDE_SCAN_JS = """
     const words = (quote.textContent || '').trim().split(/\\s+/).length;
     const want = long ? 30 : 50;
     const px = parseFloat(getComputedStyle(quote).fontSize);
-    if (Math.abs(px - want) > 0.5) note('quote is ' + px + ' px, the standard is ' + want + ' px: ' + label(quote));
+    // A deliberate size declares its rendered value, for example data-display-exception="36px"
+    const declared = /^([0-9]+([.][0-9]+)?)px$/.exec(quote.dataset.displayException || '');
+    const approved = declared && Math.abs(px - Number(declared[1])) <= 0.5 && px >= 22;
+    if (Math.abs(px - want) > 0.5 && !approved) note('quote is ' + px + ' px, the standard is ' + want + ' px; declare a deliberate size in data-display-exception: ' + label(quote));
     if (long && words <= 40) note('source-quote--long is only for quotes over 40 words, this one has ' + words + ': ' + label(quote));
     quote.querySelectorAll('.ie-quote-emphasis').forEach((em) => {
       const cs = getComputedStyle(em);
@@ -272,8 +312,17 @@ SLIDE_SCAN_JS = """
       // Edge anchors, independent of the lockup height: bottom-left (left 48, bottom 852),
       // ie-logo-tr (right 1504, top 52), ie-logo-br (right 1552, bottom 852)
       const n = (a, v) => Math.abs(a - v) <= 3;
-      const onSpot = (n(b.l, 48) && n(b.b, 852)) || (n(b.r, 1504) && n(b.t, 52)) || (n(b.r, 1552) && n(b.b, 852));
-      if (!onSpot) report.grid.push('logo sits at ' + px(b.l) + ', ' + px(b.t) + ' to ' + px(b.r) + ', ' + px(b.b) + '; use the bottom-left, ie-logo-tr or ie-logo-br position');
+      const mediaSplit = slide.classList.contains('ie-media-split');
+      const onSpot = mediaSplit
+        ? n(b.r, 1552) && n(b.b, 852)
+        : (n(b.l, 48) && n(b.b, 852)) || (n(b.r, 1504) && n(b.t, 52)) || (n(b.r, 1552) && n(b.b, 852));
+      const legacySpot = LEGACY_LOGO && [[48, 745], [1294, 52], [1342, 745]].some(([x, y]) => n(b.l, x) && n(b.t, y));
+      if (!onSpot && !legacySpot) {
+        const message = mediaSplit
+          ? 'ie-media-split logo must use the bottom-right position'
+          : 'logo sits at ' + px(b.l) + ', ' + px(b.t) + ' to ' + px(b.r) + ', ' + px(b.b) + '; use the bottom-left, ie-logo-tr or ie-logo-br position';
+        report.grid.push(message);
+      }
     }
     slide.querySelectorAll('.source-quote, .ie-quote-text').forEach((quote) => {
       if (!visible(quote)) return;
@@ -287,6 +336,15 @@ SLIDE_SCAN_JS = """
   return report;
 }
 """
+
+
+def slide_scan_js(config: dict) -> str:
+    """Add the course-only takeaway classes and the v4 logo anchors declared in deck.config.json."""
+    extra = "".join(f".{name}, " for name in config.get("takeawayClasses", []))
+    script = SLIDE_SCAN_JS.replace("const STRIP = '", "const STRIP = '" + extra)
+    if config.get("runtime") == "v4":
+        script = script.replace("const LEGACY_LOGO = false", "const LEGACY_LOGO = true")
+    return script
 
 
 def decode_download_payload(href: str) -> bytes:
@@ -306,6 +364,39 @@ def goto_section(page, locator) -> bool:
             return true;
         }"""
     ))
+
+
+def diagram_clearance_errors(diagrams):
+    """Detect SVG label collisions and connectors passing through label boxes."""
+    errors = []
+    for diagram in diagrams:
+        labels = diagram["labels"]
+        for i, label in enumerate(labels):
+            left, top, right, bottom = label["box"]
+            for other in labels[i + 1:]:
+                ol, ot, orb, ob = other["box"]
+                if min(right, orb) - max(left, ol) > 3 and min(bottom, ob) - max(top, ot) > 3:
+                    errors.append(f"diagram labels overlap: {label['text']} / {other['text']}")
+            if any(left + 2 < x < right - 2 and top + 2 < y < bottom - 2
+                   for points in diagram["connectors"] for x, y in points):
+                errors.append(f"diagram connector crosses label: {label['text']}")
+    return errors
+
+
+def content_box_errors(boxes):
+    """Declared full-height layouts still keep text inside each card."""
+    errors = []
+    for item in boxes:
+        left, top, right, bottom = item["parent"]
+        cl, ct, cr, cb = item["child"]
+        if cl < left - 2 or ct < top - 2 or cr > right + 2 or cb > bottom + 2:
+            errors.append(f"text escapes its card: {item['text'][:60]}")
+    return errors
+
+
+def closing_gap_errors(gap):
+    """A declared full-height composition keeps the closing strip at the frame bottom."""
+    return [f"closing strip leaves {gap:.1f} px of unused frame height"] if gap is not None and gap > 16 else []
 
 
 def select_slides(slides: list[dict], wanted: set[str], full: bool = False) -> list[dict]:
@@ -360,6 +451,61 @@ def prepare_slide(page, h: int, v: int) -> None:
         if (window.IERevealFit) IERevealFit.fitAll();
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     }""", [h, v])
+
+
+def text_hits_portrait(alpha, image_box: dict, text_box: dict, gap: float = 16) -> bool:
+    """Check text clearance against visible portrait pixels, ignoring transparent margins."""
+    width = image_box["r"] - image_box["l"]
+    height = image_box["b"] - image_box["t"]
+    if width <= 0 or height <= 0:
+        return False
+    x_scale, y_scale = alpha.width / width, alpha.height / height
+    left = max(0, math.floor((text_box["l"] - gap - image_box["l"]) * x_scale))
+    top = max(0, math.floor((text_box["t"] - gap - image_box["t"]) * y_scale))
+    right = min(alpha.width, math.ceil((text_box["r"] + gap - image_box["l"]) * x_scale))
+    bottom = min(alpha.height, math.ceil((text_box["b"] + gap - image_box["t"]) * y_scale))
+    return right > left and bottom > top and alpha.crop((left, top, right, bottom)).getextrema()[1] > 16
+
+
+def check_quote_portraits(page, errors: list[str]) -> None:
+    """Catch text hidden behind cutout portraits, including revealed explanatory copy."""
+    data = page.evaluate("""() => {
+        const slide = Reveal.getCurrentSlide();
+        const image = slide.querySelector('.ie-quote-portrait');
+        const copy = slide.querySelector('.ie-quote-copy');
+        if (!image || !copy) return null;
+        const box = r => ({l:r.left,t:r.top,r:r.right,b:r.bottom});
+        const walker = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
+        const text = [];
+        while (walker.nextNode()) {
+            const node = walker.currentNode;
+            const style = getComputedStyle(node.parentElement);
+            if (!node.textContent.trim() || style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) continue;
+            const range = document.createRange(); range.selectNodeContents(node);
+            const label = (node.parentElement.closest('p,h1,h2,h3') || node.parentElement).textContent.trim().replace(/\\s+/g,' ').slice(0,120);
+            for (const rect of range.getClientRects()) {
+                if (rect.width && rect.height) text.push({box:box(rect),label});
+            }
+        }
+        return {id:slide.id,src:image.currentSrc,image:box(image.getBoundingClientRect()),text,
+                scale:slide.getBoundingClientRect().width/1600,
+                mirrored:getComputedStyle(image).transform.startsWith('matrix(-')};
+    }""")
+    if not data:
+        return
+    parsed = urlparse(data["src"])
+    if parsed.scheme != "file":
+        return
+    from PIL import Image, ImageOps
+    path = Path(url2pathname(parsed.path))
+    with Image.open(path) as portrait:
+        alpha = portrait.convert("RGBA").getchannel("A")
+        if data["mirrored"]:
+            alpha = ImageOps.mirror(alpha)
+        clashes = {item["label"] for item in data["text"]
+                   if text_hits_portrait(alpha, data["image"], item["box"], gap=16 * data["scale"])}
+    for label in sorted(clashes):
+        errors.append(f"#{data['id']}: text clashes with the visible portrait or its 16 px clearance: {label}")
 
 
 def check_downloads(page, errors: list[str], notes: list[str], selected_ids=None) -> None:
@@ -493,7 +639,7 @@ def main() -> int:
         console: list[str] = []
         page.on("pageerror", lambda error: console.append(f"page error: {error}"))
         page.on("console", lambda msg: console.append(f"console: {msg.text}") if msg.type == "error" else None)
-        page.on("requestfailed", lambda req: console.append(f"missing asset: {req.url}")
+        page.on("requestfailed", lambda req: console.append(f"asset request failed ({req.failure}): {req.url}")
                 if req.url.startswith("file:") else None)
 
         page.goto(deck.as_uri(), wait_until="load")
@@ -535,10 +681,12 @@ def main() -> int:
         scope = "targeted" if wanted and not args.full else "full"
         selected_ids = [s["id"] for s in selected] if scope == "targeted" else None
         print(f"Browser QA: {scope}, {len(selected)}/{len(all_slides)} slides", flush=True)
+        scan_js = slide_scan_js(load_config())
         for slide in selected:
             h, v = slide["h"], slide["v"]
             prepare_slide(page, h, v)
-            report = page.evaluate(SLIDE_SCAN_JS, [h, v, args.fit_warn])
+            check_quote_portraits(page, errors)
+            report = page.evaluate(scan_js, [h, v, args.fit_warn])
             name = report["id"] or f"slide-{h + 1}"
             report["number"] = h + 1
             for item in report["spills"]:
@@ -547,6 +695,9 @@ def main() -> int:
                 errors.append(f"#{name}: text outside the 1600 x 900 canvas: {item}")
             for item in report["strips"]:
                 errors.append(f"#{name}: key takeaway strip breaks the standard: {item}")
+            errors.extend(f"#{name}: {item}" for item in diagram_clearance_errors(report.get("diagrams", [])))
+            errors.extend(f"#{name}: {item}" for item in closing_gap_errors(report.get("closing_gap")))
+            errors.extend(f"#{name}: {item}" for item in content_box_errors(report.get("content_boxes", [])))
             for item in report["clashes"]:
                 errors.append(f"#{name}: layout clash: {item}")
             for item in report["standards"]:

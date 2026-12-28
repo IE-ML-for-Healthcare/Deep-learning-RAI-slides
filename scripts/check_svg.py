@@ -65,7 +65,7 @@ def inspect_svg(path: Path, allow_raster_wrapper: bool) -> tuple[list[str], list
             text = value.strip()
             if attribute.startswith("on"):
                 errors.append(f"contains executable event attribute '{attribute}'")
-            if REMOTE_PATTERN.search(text):
+            if REMOTE_PATTERN.search(text) and not text.lower().startswith("data:image/"):
                 errors.append(f"contains external network reference '{text}'")
             if FONT_PATTERN.search(text):
                 warnings.append(f"contains possible font dependency in '{attribute}'")

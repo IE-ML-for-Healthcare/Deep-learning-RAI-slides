@@ -40,7 +40,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SOURCE = ROOT / "groups.csv"
-DEFAULT_DECKS = ("slide_patterns.html",)  # change to your course deck once you copy the picker into it
+DEFAULT_DECKS = ("index.html", "slide_patterns.html")  # each is updated only when it carries the roster markers
 
 START = "<!-- GROUP ROSTER DATA START -->"
 END = "<!-- GROUP ROSTER DATA END -->"
@@ -114,7 +114,7 @@ def process(deck: Path, payload: str, check: bool) -> tuple[bool, list[str]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--source", default=str(DEFAULT_SOURCE), help="roster CSV, default: groups.csv")
-    parser.add_argument("--deck", action="append", dest="decks", help="deck to update, default: index.html")
+    parser.add_argument("--deck", action="append", dest="decks", help="deck to update, default: every deck with roster markers")
     parser.add_argument("--check", action="store_true", help="report a stale roster without writing")
     args = parser.parse_args()
 
@@ -125,7 +125,8 @@ def main() -> int:
 
     roster = load_roster(source)
     payload = build_payload(roster)
-    decks = [Path(d).resolve() for d in args.decks] if args.decks else [ROOT / d for d in DEFAULT_DECKS if (ROOT / d).exists()]
+    decks = [Path(d).resolve() for d in args.decks] if args.decks else [
+        ROOT / d for d in DEFAULT_DECKS if (ROOT / d).exists() and START in (ROOT / d).read_text(encoding="utf-8")]
 
     failed = False
     for deck in decks:

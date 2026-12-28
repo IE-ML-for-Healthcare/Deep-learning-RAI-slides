@@ -14,6 +14,8 @@ Query strings, URL parameters, Cascading Style Sheets hiding, and client-side Ja
 
 The public deck is cumulative from slide 1 through the requested cutoff `N`. The number is the Reveal.js slide number for the whole source deck, not a session number, session-slide shorthand, identifier, filename, or `<!-- Slide N -->` comment
 
+Agents dispatch the release with exactly the cutoff the professor gives and never substitute another number, for example to keep the same slide `id`s as an earlier release after slides moved. `AGENTS.md`, section Slide Positions, owns this rule
+
 The input accepts either form:
 
 ```text
@@ -25,16 +27,17 @@ The numerator must be an integer from 1 through the actual source slide total `T
 
 The deck must stay flat. The slicer identifies direct top-level `<section>` elements inside `.reveal .slides` in document order. If it finds nested `<section>` elements that would create vertical Reveal.js slides, it fails closed with an actionable error. Vertical-stack numbering is not supported
 
-Session markers are authoring structure for navigation and source validation:
+Only the outer course content sentinels are required for structural validation:
 
 ```html
 <!-- COURSE SESSION CONTENT START -->
-<!-- SESSION NN START -->
-<!-- SESSION NN END -->
+<!-- Top-level slide sections in their actual Reveal.js order -->
 <!-- COURSE SESSION CONTENT END -->
 ```
 
-They must remain paired, unique, ordered, and ascending in the source deck. They do not define public or PDF boundaries, and a public cumulative cutoff may end in the middle of a session
+The course sentinels must remain unique and ordered. Numbered `SESSION NN START` and `SESSION NN END` pairs remain supported for legacy decks; when present, they must be complete, unique, ascending and enclose every slide. Omit them in agenda boundary mode
+
+Slide ids, agenda boundaries and backup labels do not determine public or PDF selection. Use the professor's exact approved Reveal.js positions; a cumulative cutoff may end inside a delivery block
 
 ## PDF contract
 
@@ -166,7 +169,7 @@ The workflow deploys the full `media/` directory. Images used only by unreleased
 - Read this file before any public release, deployment, PDF handover, or visibility change
 - Keep the stable cumulative student URL unchanged
 - Keep slide aliases resolvable: the slicer stages a canonical copy when an alias's target falls outside the selection
-- Keep paired session markers inside the course sentinels in ascending order
+- Keep the outer course sentinels; follow the Course Profile for optional session metadata, and omit numbered session markers in agenda boundary mode
 - Use the actual Reveal.js slide sequence as the only publication boundary
 - Use `scripts/release_slice.py` for structural counting, input validation, and cumulative or explicit-range slicing
 - Use `scripts/release_pdf.py` for local HTTP browser validation, PDF rendering, and page-count validation

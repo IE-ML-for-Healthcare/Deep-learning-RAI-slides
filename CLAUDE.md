@@ -2,4 +2,4 @@
 
 @AGENTS.md
 
-`AGENTS.md` is the single source of truth for every coding agent. This file only imports it so Claude Code loads the shared rules even when a parent folder also contains a `CLAUDE.md`. Do not add rules here; add them to `AGENTS.md`.
+`AGENTS.md` holds every shared rule. This import stays because Claude Code skips `AGENTS.md` when any `CLAUDE.md` exists in this folder or a parent. Add rules to `AGENTS.md`, never here.

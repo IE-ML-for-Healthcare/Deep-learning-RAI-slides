@@ -32,20 +32,13 @@ Set visual scope using [Design preservation and visual quality](layout_playbook.
 
 The professor's explicit request is approval for its stated scope. Clear corrections, specified slide edits, and repository maintenance can go directly to execution without a second planning brief or repeated permission request. Use the planning workflow when content, objectives, assessment, or scope still needs a decision
 
-Keep validation proportional to affected dependencies, following `instructions/browser_qa.md`. Preserve the design rules, screenshot inspection, and Logic QA. In the confirmed VS Code main lane, use the current checkout and ready environment; do not create a worktree or reinstall dependencies for each edit. Other lanes follow `instructions/git_multi_agent.md`
+Keep validation proportional to affected dependencies, following `instructions/browser_qa.md`. In the confirmed VS Code main lane, use the current checkout and ready environment; do not create a worktree or reinstall dependencies for each edit. Other lanes follow `instructions/git_multi_agent.md`
 
 Batch independent reads and checks. Do not create extra agents, reviews, or report rounds for routine edits unless requested. Distinguish required checks, checks that do not apply, and failures. Reuse successful evidence only while the inputs and environment remain unchanged
 
 ## Short continuous fixes
 
-Use this path for consecutive small, reversible wording, link, helper or local spacing corrections within an approved scope. The professor's direct request authorizes the stated edit. Shared rendering changes, new designs, slide sequence changes and releases keep their wider validation requirements
-
-1. Refresh the current affected source and Git status/diff in one batched read before editing. Keep prior instruction reads and session discovery in context under `AGENTS.md`; inspect additional guides only when the new scope needs them
-2. Use an existing matching screenshot as the baseline under [Design preservation and visual quality](layout_playbook.md#design-preservation-and-visual-quality). Capture a fresh baseline only when valid evidence is unavailable
-3. Make the smallest complete edit, preserving unrelated work. Batch independent reads and checks. Resolve routine wording and fit choices within the approved scope without extra plans, agents or approval rounds
-4. Refresh required helper copies and download payloads once after the edits. Run the final change-aware validation under [Browser QA](browser_qa.md#run), using its results instead of repeating its component checks
-5. Inspect the final affected screenshots and complete Design and Logic QA in one review. A successful preservation assessment completes the improvement requirement; edit and render again only when that review finds an issue
-6. Report the changed item, required validation result, screenshot/fit result when applicable, and any material issue using [Short continuous fix reports](task_prompt_patterns.md#short-continuous-fix-reports). Honour any report format the professor explicitly requests
+Follow `AGENTS.md`, section Quick Changes. For several fixes in a row, keep earlier reads in context, refresh only the affected source and its diff, and batch related edits before one local check
 
 ## Source Discipline
 
@@ -64,9 +57,9 @@ Before declaring a brief `READY TO RUN`, verify counts, sequence, wording, paths
 
 ## Planning Unit
 
-Plan in professor-approved packages of one or more sessions. Develop only the active package; sessions remain the syllabus boundaries. Add a session to `index.html` only when its package is approved, in roadmap order, with stable identifiers. Never build a full-course skeleton or future-session placeholders ahead of approval. `index.html` and Git history record what exists; no separate session-planning file is needed.
+Plan in professor-approved packages of one or more sessions. Develop only the active package; sessions remain the syllabus boundaries. Add content to `index.html` only when its package is approved, in the approved order, with stable identifiers. Do not infer current sessions from old id prefixes or backup outlines. Never build a full-course skeleton or future-session placeholders ahead of approval. `index.html` and Git history record what exists; no separate session-planning file is needed.
 
-Where it suits the session format, a common rhythm is concepts, applied work, then debrief, and every session opens with a title, purpose, and adaptable agenda slide.
+Where it suits the session format, a common rhythm is concepts, applied work, then debrief.
 
 ## Escalate To The Professor
 
@@ -93,6 +86,6 @@ Stay tool-agnostic and prefer accessible free-tier options. Verify limits, prici
 
 ## Deliverables
 
-- Deliver prompts and routine reports in chat unless a file is requested; requested handoff, brief, report, or review files go under `tmp/agent-handoff/`, following `AGENTS.md`, section Temporary files and cleanup
+- Deliver prompts and routine reports in chat unless a file is requested; instructions for another agent go on the board, following `AGENTS.md`, section Agent Board
 - Never claim an artifact is complete until it exists and has been checked
 - Briefs and reports follow `instructions/task_prompt_patterns.md`

@@ -1,6 +1,35 @@
 # IE Slide Examples
 
-Copy-paste HTML snippets for the core slide types and interactive techniques. Rules live in `instructions/slide_rules.md`, pattern choice in `instructions/layout_playbook.md`, and the rendered versions of every layout in `slide_patterns.html`. Replace example ids with `session-NN-topic` ids.
+Markup to copy. Rules live in [slide rules](slide_rules.md), pattern choice in the [layout playbook](layout_playbook.md) and rendered versions in `slide_patterns.html`.
+
+## Refined slide
+
+The start for every new slide. Copy the closest of patterns 35 to 39 for a complete layout; this is the skeleton they share.
+
+```html
+<section id="topic-name" class="ie-slide ie-light ie-logo-tr" data-design-style="refined" data-transition="fade">
+  <div class="ie-logo"><img src="logos/ie-scitech-horizontal-light-accent.svg" alt="IE University School of Science and Technology"></div>
+  <div class="safe-frame safe-frame--open"><div class="ie-auto-fit">
+    <h2>Say what the evidence shows</h2>
+    <div class="ie-body topic-grid">
+      <article class="ie-card-quiet"><span class="ie-index">01</span><h3>First step</h3><p class="ie-text-quiet">What happens here</p></article>
+      <article class="ie-card-quiet is-key"><span class="ie-index">02</span><h3>Key step</h3><p class="ie-text-quiet">Why this one matters most</p></article>
+    </div>
+    <p class="ie-band">One closing message</p>
+  </div></div>
+</section>
+```
+
+Bars, a statistic and evidence tags:
+
+```html
+<span class="ie-tag">Observed</span> <span class="ie-tag is-model">Modelled</span>
+<p class="ie-stat is-hero">42 %</p>
+<figure class="ie-bars" role="img" aria-label="Method A 30 minutes, Method B 12 minutes. Bars start at zero">
+  <div class="ie-bars-row"><span>Method A</span><div class="ie-bars-track"><div class="ie-bar ie-motion-grow" style="--w:100%"></div></div><span class="ie-bars-value">30</span></div>
+  <div class="ie-bars-row is-key"><span>Method B</span><div class="ie-bars-track"><div class="ie-bar ie-motion-grow" style="--w:40%;--d:.12s"></div></div><span class="ie-bars-value">12</span></div>
+</figure>
+```
 
 ## Title Slide
 
@@ -16,54 +45,11 @@ Copy-paste HTML snippets for the core slide types and interactive techniques. Ru
 </section>
 ```
 
-## Standard Content Slide
-
-```html
-<section class="ie-slide ie-light" data-transition="fade">
-  <div class="ie-logo">
-    <img src="logos/ie-scitech-horizontal-light-accent.svg" alt="IE University School of Science and Technology">
-  </div>
-  <div class="safe-frame">
-    <div class="ie-auto-fit">
-      <h2>Core idea</h2>
-      <p>Explain one important concept clearly</p>
-    </div>
-  </div>
-</section>
-```
-
-## Two-Column Slide
-
-Uses `ie-two-col` for two content columns inside a normal slide frame. Works on light or dark variants.
-
-```html
-<section class="ie-slide ie-light" data-transition="fade">
-  <div class="ie-logo">
-    <img src="logos/ie-scitech-horizontal-light-accent.svg" alt="IE University School of Science and Technology">
-  </div>
-  <div class="safe-frame">
-    <div class="ie-auto-fit">
-      <h2>Two perspectives</h2>
-      <div class="ie-two-col">
-        <div>
-          <h3>First lens</h3>
-          <p>Use concise evidence or framing</p>
-        </div>
-        <div>
-          <h3>Second lens</h3>
-          <p>Use concise contrast or action</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-```
-
 ## LHS / RHS Slide
 
 Use `ie-lr` for a true 50/50 slide. The structural rules are in `instructions/slide_rules.md`, section Layout; `ie-bg-green-dark-left ie-lr` is the standard composition.
 
-Every takeaway example below renders as a standard strip at 24 px; do not restyle it in slide CSS (see `instructions/slide_rules.md`, section Key Takeaway Strips).
+Every takeaway example below renders as a standard strip at 24 px; do not restyle it in slide CSS (see `instructions/slide_rules.md`, section Key takeaway strips).
 
 Shared takeaway example:
 
@@ -169,44 +155,6 @@ Use `ie-compare ie-compare-dark`. Copy pattern 24 from `slide_patterns.html` for
     <p>One shared takeaway with <span class="ie-compare-accent">the decisive words</span></p>
   </footer>
   <p class="ie-source-line">Sources: <a href="https://example.org/" target="_blank" rel="noopener noreferrer">Author (year)</a></p>
-</section>
-```
-
-## Card Grid Slide
-
-Uses `ie-cards` on the section and `ie-card-grid` / `ie-card` / `ie-card-content` for the 2x2 grid. Valid card fills: `ie-card-lime`, `ie-card-white`, `ie-card-offwhite`, `ie-card-dark`.
-
-```html
-<section class="ie-slide ie-dark ie-cards" data-transition="fade">
-  <div class="ie-logo">
-    <img src="logos/ie-scitech-horizontal-dark-accent.svg" alt="IE University School of Science and Technology">
-  </div>
-  <div class="ie-card-grid">
-    <article class="ie-card ie-card-lime">
-      <div class="ie-card-content ie-auto-fit">
-        <h3>Step one</h3>
-        <p>One point per card</p>
-      </div>
-    </article>
-    <article class="ie-card ie-card-white">
-      <div class="ie-card-content ie-auto-fit">
-        <h3>Step two</h3>
-        <p>White cards contrast well on dark backgrounds</p>
-      </div>
-    </article>
-    <article class="ie-card ie-card-offwhite">
-      <div class="ie-card-content ie-auto-fit">
-        <h3>Step three</h3>
-        <p>Off-white adds variety without breaking the palette</p>
-      </div>
-    </article>
-    <article class="ie-card ie-card-dark">
-      <div class="ie-card-content ie-auto-fit">
-        <h3>Step four</h3>
-        <p>Use dark cards sparingly to anchor the composition</p>
-      </div>
-    </article>
-  </div>
 </section>
 ```
 
@@ -354,19 +302,6 @@ For `ie-bg-green-cards-left`, the baked card panels are on the right and the log
 </section>
 ```
 
-## Image-Only Slide
-
-```html
-<section class="ie-slide ie-bg-dark-abstract" data-transition="fade">
-  <div class="ie-logo">
-    <img src="logos/ie-scitech-horizontal-dark-accent.svg" alt="IE University School of Science and Technology">
-  </div>
-  <div class="ie-content ie-auto-fit">
-    <h2>Visual prompt</h2>
-  </div>
-</section>
-```
-
 ## Final Takeaway Slide
 
 ```html
@@ -387,26 +322,6 @@ For `ie-bg-green-cards-left`, the baked card panels are on the right and the log
 
 For photo-background takeaway slides, constrain text width so it stays in the non-photo area. A safe starting point is `left: 96px`, `top: 150px`, `width: 760px`, and `bottom: 130px`.
 
-## Resource Slide
-
-```html
-<section class="ie-slide ie-light" data-transition="fade">
-  <div class="ie-logo">
-    <img src="logos/ie-scitech-horizontal-light-accent.svg" alt="IE University School of Science and Technology">
-  </div>
-  <div class="safe-frame">
-    <div class="ie-auto-fit">
-      <h2>Resources</h2>
-      <ul>
-        <li>Primary reading</li>
-        <li>Practice file</li>
-        <li>Next step</li>
-      </ul>
-    </div>
-  </div>
-</section>
-```
-
 ## Speaker Notes
 
 Only when the Course Profile allows them (`"speakerNotes": "allowed"` in `deck.config.json`). Press S to open the presenter view. Never put required citations or facilitation records only in notes.
@@ -420,7 +335,7 @@ Only when the Course Profile allows them (`"speakerNotes": "allowed"` in `deck.c
 
 ## Live Demo Slide
 
-The default for any slide that shows code, a configuration file or terminal output (gallery pattern-33, rules in `instructions/slide_rules.md`, section Code And Live Demo Slides). Generate each figure with `python scripts/code_figure.py <file> --lang py|yaml|ini|env|term|plain --caption <name> --tag Before|After|"Run it" --state before|after|run [--grow]`, then paste it into the columns below.
+The default for any slide that shows code, a configuration file or terminal output (gallery pattern-33, rules in `instructions/slide_rules.md`, section Code and live demo slides). Generate each figure with `python scripts/code_figure.py <file> --lang py|yaml|ini|env|term|plain --caption <name> --tag Before|After|"Run it" --state before|after|run [--grow]`, then paste it into the columns below.
 
 ```html
 <section id="demo-example" class="ie-slide ie-dark ie-logo-tr" data-transition="fade">
@@ -444,29 +359,6 @@ The default for any slide that shows code, a configuration file or terminal outp
 ```
 
 Highlight spans inside `ie-code-lines`: `.k` keyword or key, `.s` string or value, `.c` comment, `.p` prompt, `.cmd` command, `.o` output, `.e` emphasised output.
-
-## Code Slide
-
-Legacy only: keep existing highlight.js blocks, but build every new code slide as a Live Demo Slide or an `ie-code` figure. The Highlight plugin stays loaded for old slides.
-
-The Highlight plugin is loaded by default. Use `data-trim` to strip indentation and `data-line-numbers` for stepped highlighting, for example `data-line-numbers="1-2|4"` to walk through lines across fragments.
-
-```html
-<section class="ie-slide ie-dark" data-transition="fade">
-  <div class="ie-logo">
-    <img src="logos/ie-scitech-horizontal-dark-accent.svg" alt="IE University School of Science and Technology">
-  </div>
-  <div class="safe-frame">
-    <div class="ie-auto-fit">
-      <h2>Code example</h2>
-      <pre><code class="language-python" data-trim data-line-numbers>
-        def greet(name):
-            return f"Hello, {name}"
-      </code></pre>
-    </div>
-  </div>
-</section>
-```
 
 ## Math Slide
 
@@ -495,6 +387,8 @@ Load D3 before `ie-reveal-fit.js`:
 ```html
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0"></script>
 ```
+
+The chart below uses illustrative placeholder values, not observed adoption data. Before using it in a teaching slide, supply the real source or visibly label it as illustrative, add a labelled value axis and units, and provide essential values in an accessible description or table
 
 Slide markup:
 
@@ -549,7 +443,7 @@ D3 chart rules:
 
 - Use the IE palette: lime `#c9ff8a` for the primary series, navy `#000024` on light slides, white on dark slides
 - Keep axis labels and legends at 18 px or larger in Montserrat
-- One chart per slide with one clear message in the title
+- Use one main chart, or a focused dashboard of related views serving one message; apply [Visual evidence and accessibility](slide_rules.md#visual-evidence-and-accessibility) for labels, units, sources, scales and accessible descriptions
 - Prefer bar, line, and dot charts over exotic chart types for teaching decks
 - Keep the D3 code scoped to the deck, never in `ie-reveal-fit.js` or `ie-scitech-reveal.css`
 
@@ -594,36 +488,19 @@ Render hook, added after `Reveal.initialize`:
 ```
 
 
-## Key-Takeaway Image Modal
+## Image modal
 
-Use this only for optional, source-specific visual context. The takeaway strip is the
-only trigger. `ie-image-modal-trigger` adds the "CLICK FOR IMAGE" pill on the strip, and
-`ie-components.js` wires the behaviour, so the slide needs no script of its own.
+The trigger is a takeaway strip, as here, or the `<figure>` of the chart it enlarges, with the same attributes. `ie-components.js` wires it.
 
 ```html
-<section id="topic-slide" class="ie-slide ie-dark" data-transition="fade">
-  <!-- normal slide content -->
-  <p class="ie-band ie-image-modal-trigger" role="button" tabindex="0"
-    aria-controls="topic-slide-image-modal" aria-label="Open the source image">
-    <img class="ie-image-modal-trigger-icon" src="media/icons/tabler/thin/eye.svg" alt="" aria-hidden="true">
-    State the takeaway without requiring the image
-  </p>
-  <div id="topic-slide-image-modal" class="ie-image-modal" role="dialog"
-    aria-modal="true" aria-label="Source image" aria-hidden="true">
-    <div class="ie-image-modal-content">
-      <!-- optional: wrap the image in <a class="ie-image-modal-link" href="..."> -->
-      <img src="media/topic/source-image.jpg" alt="Concise description of the image"
-        class="ie-image-modal-img">
-    </div>
+<p class="ie-band ie-image-modal-trigger" role="button" tabindex="0"
+  aria-controls="topic-image-modal" aria-label="Open the source image">State the takeaway without needing the image</p>
+<div id="topic-image-modal" class="ie-image-modal" role="dialog" aria-modal="true" aria-label="Source image" aria-hidden="true">
+  <div class="ie-image-modal-content">
+    <img src="media/topic/source-image.jpg" alt="Concise description of the image" class="ie-image-modal-img">
   </div>
-</section>
+</div>
 ```
-
-Behaviour: opens on click, Enter, and Space; closes on Escape, overlay or outside click,
-and `slidechanged`; a click on `ie-image-modal-link` follows the link. The trigger icon is
-optional, the pill is not. Do not attach listeners to the section, the safe frame, or the
-whole slide. The modal is hidden in print; validate both closed and open screenshots at
-1600 x 900.
 
 ## Table With Brand Marks
 
@@ -670,7 +547,7 @@ Use the official title-side icon from pattern-27. Choose `ie-download-btn--dark`
 </h2>
 ```
 
-The empty `href` above is a scaffold. Generate its payload with `python scripts/sync_downloads.py`, then run the required checks. The canonical visual and functional requirements, including approved legacy exceptions, are in `instructions/slide_rules.md`, section Downloads
+The empty `href` above is a scaffold. Generate its payload with `python scripts/sync_downloads.py`, then run the required checks. The canonical visual and functional requirements are in `instructions/slide_rules.md`, section Downloads
 
 ## Slide Alias
 
@@ -697,13 +574,3 @@ Copy pattern 25 from `slide_patterns.html` and edit only the JSON. `ie-component
   </script>
 </section>
 ```
-
-## Future Pattern Candidates
-
-Not yet built in this template. Recorded here so the design intent and a known bug are not lost before someone builds them.
-
-### Reusable accordion and lightbox components
-
-A course repository built a checklist accordion (`<details>`/`<summary>`) and an image zoom lightbox with inline JavaScript tied to deck-specific class names. Generalize both into data-attribute-driven components, for example `data-ie-component="accordion"` and `data-ie-component="lightbox"`, so future decks do not hardcode deck-specific selectors in inline scripts.
-
-When building the accordion, design around this bug from the start: a real or simulated mouse click fires `mouseenter` before `click`. If a hover listener opens the panel and a click listener toggles it based on the panel's current open state, the click handler reads a state the hover listener already changed, and immediately closes what the click just opened. Fix: give the click handler its own independent flag for open and closed intent, separate from whatever hover or focus previewing sets, for example a `dataset.openedByClick` value written only by the click handler.

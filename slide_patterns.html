@@ -35,7 +35,32 @@
 
       #pattern-27-download .download-surface-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; height: 220px; margin-top: 32px; }
     #pattern-34-github-link .github-surface-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; height: 220px; margin-top: 32px; }
-</style>
+
+    /* REFINED GALLERY STYLE START: patterns 35 to 39, layout only; shared classes own surfaces, type and bars */
+    .reveal .slides section[id*="-refined-"] .demo-lead { margin: 10px 0 0; font-size: var(--ie-lead-size); line-height: 1.25; }
+    .reveal .slides section[id*="-refined-"] .ie-body p:not(.ie-stat, .demo-bottom) { margin: 0; font-size: 21px; line-height: 1.32; color: var(--ie-text-quiet); }
+    .reveal .slides section[id*="-refined-"] .ie-body p.demo-note { font-size: 18px; }
+    .reveal .slides section[id*="-refined-"] h3 { margin: 0; font-size: 24px; line-height: 1.15; letter-spacing: 0; text-transform: none; }
+    .reveal .slides section[id*="-refined-"] .demo-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 22px 24px; }
+    .reveal .slides section[id*="-refined-"] .demo-card.is-key { padding-left: 22px; }
+    .reveal .slides section[id*="-refined-"] .demo-head { display: flex; gap: 12px; align-items: center; }
+    .reveal .slides section[id*="-refined-"] .demo-split { display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 24px; flex: 1 1 auto; }
+    .reveal .slides section[id*="-refined-"] .demo-stats { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .reveal .slides section[id*="-refined-"] .demo-stats .ie-stat { margin-top: auto; }
+    .reveal .slides section[id*="-refined-"] .demo-flow { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr) 40px minmax(0, 1fr); gap: 12px; flex: 1 1 auto; }
+    .reveal .slides section[id*="-refined-"] .demo-arrow { display: flex; align-items: center; justify-content: center; font-size: 32px; color: var(--ie-text-muted); }
+    .reveal .slides section[id*="-refined-"] .ie-body .demo-bottom { margin: auto 0 0; font-size: 21px; line-height: 1.32; color: var(--ie-text-quiet); padding-top: 16px; border-top: var(--ie-hairline); }
+    .reveal .slides section[id*="-refined-"] .demo-architecture { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); gap: 24px; flex: 1 1 auto; }
+    .reveal .slides section[id*="-refined-"] .demo-nested { display: grid; grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr); gap: 12px; flex: 1 1 auto; }
+    .reveal .slides section[id*="-refined-"] .demo-dashboard { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; flex: 1 1 auto; }
+    .reveal .slides section[id*="-refined-"] .demo-axis { display: flex; justify-content: space-between; margin: 0 96px 0 196px; padding-top: 8px; border-top: var(--ie-hairline); font-size: 18px; }
+    .reveal .slides section[id*="-refined-"] .demo-quality { display: flex; flex: 1 1 auto; flex-direction: column; justify-content: space-evenly; margin: 0; padding: 0; list-style: none; }
+    .reveal .slides section[id*="-refined-"] .demo-quality li { display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding: 14px 0; border-top: var(--ie-hairline); font-size: 21px; }
+    .reveal .slides section[id*="-refined-"] .demo-evidence { display: grid; grid-template-columns: 430px minmax(0, 1fr); gap: 48px; flex: 1 1 auto; }
+    .reveal .slides section[id*="-refined-"] .demo-claim { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+    .reveal .slides section[id*="-refined-"] .demo-metric { display: grid; gap: 8px; padding-top: 18px; border-top: var(--ie-hairline); }
+    /* REFINED GALLERY STYLE END */
+  </style>
   <!-- GROUP ROSTER DATA START -->
   <script type="application/json" id="ie-group-roster">
 {"groupCount":2,"students":[{"group":"1","name":"Alex S."},{"group":"1","name":"Blair S."},{"group":"1","name":"Casey S."},{"group":"2","name":"Drew S."},{"group":"2","name":"Ellis S."},{"group":"2","name":"Frankie S."}]}
@@ -45,6 +70,90 @@
 <body>
 <div class="reveal">
   <div class="slides">
+
+    <!-- Current design baseline: rpai-s26-2026-11-25. Start new designs with these generic examples -->
+    <!-- REFINED PATTERNS START: begin every new slide from these five -->
+    <section id="pattern-35-refined-stats" class="ie-slide ie-dark ie-logo-tr" data-design-style="refined" data-transition="fade">
+      <div class="ie-logo"><img src="logos/ie-scitech-horizontal-dark-accent.svg" alt="IE University School of Science and Technology"></div>
+      <div class="safe-frame safe-frame--open"><div class="ie-auto-fit">
+        <h2>Four signals, one decision</h2><p class="demo-lead">Illustrative measures make the trade-off visible</p>
+        <div class="ie-body"><div class="demo-split"><div class="demo-stats">
+<article class="demo-card ie-card-quiet"><div class="demo-head"><span class="ie-index">01</span><h3>Tasks completed</h3></div><p class="ie-stat">240</p><p>Per day</p></article>
+<article class="demo-card ie-card-quiet"><div class="demo-head"><span class="ie-index">02</span><h3>Quality check</h3></div><p class="ie-stat">96%</p><p>Passed review</p></article>
+<article class="demo-card ie-card-quiet"><div class="demo-head"><span class="ie-index">03</span><h3>Response time</h3></div><p class="ie-stat">1.2 s</p><p>Median</p></article>
+<article class="demo-card ie-card-quiet"><div class="demo-head"><span class="ie-index">04</span><h3>Cost per task</h3></div><p class="ie-stat">0.04</p><p>US dollars</p></article>
+</div><aside class="demo-card demo-aside ie-card-quiet is-key"><h3>Read together</h3><p>Compare quality, speed and cost on the same tasks</p><p class="demo-bottom">Illustrative service data</p></aside></div></div>
+
+      </div></div>
+    </section>
+    <section id="pattern-36-refined-flow" class="ie-slide ie-light ie-logo-tr" data-design-style="refined" data-transition="fade">
+      <div class="ie-logo"><img src="logos/ie-scitech-horizontal-light-accent.svg" alt="IE University School of Science and Technology"></div>
+      <div class="safe-frame safe-frame--open"><div class="ie-auto-fit">
+        <h2>Inspect, build, verify</h2><p class="demo-lead">A process connects each action to its evidence</p>
+        <div class="ie-body"><div class="demo-flow">
+<article class="demo-card ie-card-quiet"><div class="demo-head"><span class="ie-index">01</span><span class="ie-label">Inspect</span></div><h3>Read the source</h3><p>Identify the evidence and constraints</p><p class="demo-bottom">Input</p></article>
+<span class="demo-arrow" aria-hidden="true">→</span>
+<article class="demo-card ie-card-quiet"><div class="demo-head"><span class="ie-index">02</span><span class="ie-label">Build</span></div><h3>Show the mechanism</h3><p>Choose the structure that explains the idea</p><p class="demo-bottom">Draft</p></article>
+<span class="demo-arrow" aria-hidden="true">→</span>
+<article class="demo-card ie-card-quiet is-key"><div class="demo-head"><span class="ie-index">03</span><span class="ie-label">Verify</span></div><h3>Check the result</h3><p>Inspect evidence, reading order and appearance</p><p class="demo-bottom">Reviewed output</p></article>
+</div></div>
+        <p class="ie-band">Verify the result before sharing it</p>
+      </div></div>
+    </section>
+    <section id="pattern-37-refined-architecture" class="ie-slide ie-dark ie-logo-tr" data-design-style="refined" data-transition="fade">
+      <div class="ie-logo"><img src="logos/ie-scitech-horizontal-dark-accent.svg" alt="IE University School of Science and Technology"></div>
+      <div class="safe-frame safe-frame--open"><div class="ie-auto-fit">
+        <h2>Keep review and ownership visible</h2><p class="demo-lead">Nested groups show where the decision belongs</p>
+        <div class="ie-body"><div class="demo-architecture">
+<article class="demo-card ie-card-quiet is-cross"><span class="ie-label">Proposal</span><h3>Draft suggestion</h3><p>Prepare a candidate answer</p><p class="demo-bottom">Requires review</p></article>
+<div class="demo-card ie-card-quiet"><span class="ie-label">Human review boundary</span><div class="demo-nested">
+<article class="demo-card ie-card-quiet"><span class="ie-index">01</span><h3>Check evidence</h3><p>Verify the claims and assumptions</p></article>
+<span class="demo-arrow" aria-hidden="true">→</span>
+<article class="demo-card ie-card-quiet is-key"><span class="ie-index">02</span><h3>Make the decision</h3><p>Accept, revise or reject</p></article>
+</div><p class="demo-bottom">Accountability stays visible</p></div></div></div>
+        <p class="ie-band">Keep the proposal separate from the accountable decision</p>
+      </div></div>
+    </section>
+    <section id="pattern-38-refined-dashboard" class="ie-slide ie-dark ie-logo-tr" data-design-style="refined" data-transition="fade">
+      <div class="ie-logo"><img src="logos/ie-scitech-horizontal-dark-accent.svg" alt="IE University School of Science and Technology"></div>
+      <div class="safe-frame safe-frame--open"><div class="ie-auto-fit">
+        <h2>Read related measures together</h2><p class="demo-lead">Illustrative data: compare time alongside review quality</p>
+        <div class="ie-body"><div class="demo-dashboard"><div class="demo-card ie-card-quiet is-key"><h3>Time per completed task</h3>
+<figure class="ie-bars" role="img" aria-label="Illustrative times: Method A, 10 minutes; Method B, 20 minutes; Method C, 30 minutes. All bars start at zero">
+<div class="ie-bars-row"><span>Method A</span><div class="ie-bars-track"><div class="ie-bar ie-motion-grow" style="--w:33.333%;--d:0s"></div></div><span class="ie-bars-value">10 min</span></div>
+<div class="ie-bars-row is-key"><span>Method B</span><div class="ie-bars-track"><div class="ie-bar ie-motion-grow" style="--w:66.667%;--d:.12s"></div></div><span class="ie-bars-value">20 min</span></div>
+<div class="ie-bars-row"><span>Method C</span><div class="ie-bars-track"><div class="ie-bar ie-motion-grow" style="--w:100%;--d:.24s"></div></div><span class="ie-bars-value">30 min</span></div>
+<div class="demo-axis" aria-hidden="true"><span>0</span><span>15</span><span>30 min</span></div>
+</figure></div><aside class="demo-card demo-aside ie-card-quiet"><h3>Passed quality check</h3><ul class="demo-quality"><li><span>Method A</span><span>90%</span></li><li><span>Method B</span><span>96%</span></li><li><span>Method C</span><span>98%</span></li></ul><p>100 tasks per method</p><p class="demo-bottom">Same illustrative sample</p></aside></div></div>
+        <p class="ie-band">Read speed and quality on the same task sample</p>
+      </div></div>
+    </section>
+    <section id="pattern-39-refined-evidence" class="ie-slide ie-light ie-logo-tr" data-design-style="refined" data-transition="fade">
+      <div class="ie-logo"><img src="logos/ie-scitech-horizontal-light-accent.svg" alt="IE University School of Science and Technology"></div>
+      <div class="safe-frame safe-frame--open"><div class="ie-auto-fit">
+        <h2>Put the claim beside its evidence</h2><p class="demo-lead">Say what was observed and what was modelled</p>
+        <div class="ie-body"><div class="demo-evidence">
+          <div class="demo-claim">
+            <div class="demo-metric"><span class="ie-tag">Observed</span><p class="ie-stat is-hero">30 min</p><p>Median time before the change</p></div>
+            <div class="demo-metric ie-motion-rise" style="--d:.3s"><span class="ie-tag is-model">Modelled</span><p class="ie-stat is-hero">12 min</p><p>Expected time after the change</p></div>
+          </div>
+          <figure class="demo-card ie-card-quiet ie-image-modal-trigger" role="button" tabindex="0" aria-controls="pattern-39-modal" aria-label="Enlarge the task time chart">
+            <figcaption class="demo-head"><h3>Minutes per task</h3><span class="ie-label">Click to enlarge</span></figcaption>
+            <div class="ie-bars" role="img" aria-label="Illustrative minutes per task: drafting 30, checking 18, revising 12. Bars start at zero">
+              <div class="ie-bars-row"><span>Drafting</span><div class="ie-bars-track"><div class="ie-bar ie-motion-grow" style="--w:100%"></div></div><span class="ie-bars-value">30</span></div>
+              <div class="ie-bars-row"><span>Checking</span><div class="ie-bars-track"><div class="ie-bar ie-motion-grow" style="--w:60%;--d:.12s"></div></div><span class="ie-bars-value">18</span></div>
+              <div class="ie-bars-row is-key"><span>Revising</span><div class="ie-bars-track"><div class="ie-bar ie-motion-grow" style="--w:40%;--d:.24s"></div></div><span class="ie-bars-value">12</span></div>
+            </div>
+            <p class="demo-note">Illustrative data, one week, 40 tasks</p>
+          </figure>
+        </div></div>
+        <p class="ie-band">Show readers which number was measured</p>
+      </div></div>
+      <div id="pattern-39-modal" class="ie-image-modal" role="dialog" aria-modal="true" aria-label="Task time chart" aria-hidden="true">
+        <div class="ie-image-modal-content"><img src="media/placeholders/placeholder-chart.png" alt="Placeholder chart image" class="ie-image-modal-img"></div>
+      </div>
+    </section>
+    <!-- REFINED PATTERNS END -->
 
     <!-- ── 1. Light title slide ─────────────────────────────────── -->
     <!--
@@ -120,43 +229,6 @@
       </div>
     </section>
 
-    <!-- ── 5. Four-card grid ─────────────────────────────────────── -->
-    <!--
-      ie-cards on the section overrides padding so the grid fills the safe area.
-      Valid card fills: ie-card-lime, ie-card-white, ie-card-offwhite, ie-card-dark.
-    -->
-    <section id="pattern-05-four-card-grid" class="ie-slide ie-dark ie-cards" data-transition="fade">
-      <div class="ie-logo">
-        <img src="logos/ie-scitech-horizontal-dark-accent.svg"
-             alt="IE University School of Science and Technology">
-      </div>
-      <div class="ie-card-grid">
-        <article class="ie-card ie-card-lime">
-          <div class="ie-card-content ie-auto-fit">
-            <h3>Step one</h3>
-            <p>One point per card. Use lime to anchor the first item.</p>
-          </div>
-        </article>
-        <article class="ie-card ie-card-white">
-          <div class="ie-card-content ie-auto-fit">
-            <h3>Step two</h3>
-            <p>White cards contrast well on dark backgrounds.</p>
-          </div>
-        </article>
-        <article class="ie-card ie-card-offwhite">
-          <div class="ie-card-content ie-auto-fit">
-            <h3>Step three</h3>
-            <p>Off-white adds variety without breaking the palette.</p>
-          </div>
-        </article>
-        <article class="ie-card ie-card-dark">
-          <div class="ie-card-content ie-auto-fit">
-            <h3>Step four</h3>
-            <p>Use dark cards sparingly to anchor the composition.</p>
-          </div>
-        </article>
-      </div>
-    </section>
 
     <!-- ── 6. Four cards with image right ───────────────────────── -->
     <!--
